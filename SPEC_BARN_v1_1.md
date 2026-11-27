@@ -88,30 +88,42 @@ y0 = digest[8:16]  # uint64 big-endian
 
 | Offset | Size | Field | Description |
 | ---: | ---: | :--- | :--- |
-| 0 | 4 | `SEQ` | `uint32` sequence number |
+| 0 | 4 | `SEQ` | Data: sequence number. EOT: exact original `payload_len` (uint32) |
 | 4 | 8 | `SINTON` | `uint64` projected public state |
 
 | Condition | Meaning |
 | :--- | :--- |
-| `SINTON = 0xFFFFFFFFFFFFFFFF` | End of transmission |
+| `SINTON = 0xFFFFFFFFFFFFFFFF` | End of transmission; `SEQ` = original byte length |
 
-Wire cost: **12 UDP bytes per plaintext byte** in v1.1.
+### Dual payload modes
+
+| Mode | Payload per step | Domain check | Datagrams for $`N`$ bytes | Wire efficiency |
+| :--- | :--- | :--- | :--- | :--- |
+| `resilient` (default) | 1 byte | $`0 \le \delta \le 255`$ | $`N`$ | 8.3% |
+| `throughput` | 7 bytes (`pack_chunk_56`) | $`0 \le \delta \le 2^{56}-1`$ | $`\lceil N/7 \rceil`$ | **58.3%** |
+
+In `throughput`, short final chunks are right-padded with `\x00` to 7 bytes before
+packing. After EOT, the receiver keeps only `recovered[:payload_len]`, so trailing
+NUL plaintext bytes are preserved without ambiguity.
+
+Both peers **must** use the same mode for a session (not negotiated on the wire in v1.1).
 
 ---
 
 ## 5. State Evolution
 
-Let $`(x_n, y_n)`$ be the private attractor state and $`b_n \in \{0,\ldots,255\}`$
-the plaintext byte at step $`n`$:
+Let $`(x_n, y_n)`$ be the private attractor state and $`p_n`$ the payload integer
+at step $`n`$ ($`p_n \in [0,255]`$ or $`p_n \in [0,2^{56}-1]`$):
 
 ```math
 \begin{aligned}
-x_{n+1} &= \bigl(1 - A\, x_n^{2} + y_n + b_n\bigr) \bmod 2^{64} \\
+x_{n+1} &= \bigl(1 - A\, x_n^{2} + y_n + p_n\bigr) \bmod 2^{64} \\
 y_{n+1} &= \bigl(B\, x_n\bigr) \bmod 2^{64}
 \end{aligned}
 ```
 
-The internal coordinates $`(x_n, y_n)`$ **never** leave the endpoint.
+The high 8 bits of a valid residual stay clear ($`\delta \gg 56 = 0`$) as an
+avalanche integrity margin. Internal coordinates **never** leave the endpoint.
 
 ---
 
@@ -126,27 +138,29 @@ locally known $`y_{n+1}`$.
 
 ---
 
-## 7. Receiver State Machine
+## 7. Receiver State Machine (`BarnSession.receive_datagram`)
 
 1. Bind UDP (`0.0.0.0:UDP_PORT`). On MicroPython, optionally join Wi-Fi first.
-2. On 44-byte `HANDSHAKE_SEQ` datagram: verify HMAC → respond → derive seeds →
-   reset `ChaosReceiver(x0, y0)` and `expected_seq = 0`.
-3. Ignore data packets until a session is established.
-4. For each in-order packet: unmask $`x`$, extract $`b`$, accept iff $`b \le 255`$.
-5. If exactly one sequence number is skipped, run self-healing $`O(256)`$.
-6. Gaps of two or more sequences, or residues outside $`0..255`$, abort.
-7. `SINTON = END_OF_TRANSMISSION` closes the stream.
+2. On 44-byte handshake: verify HMAC → respond → derive seeds → reset attractor.
+3. Ignore data until a session is established.
+4. In-order packet: unmask $`x`$, compute $`\delta`$; accept iff within mode domain;
+   otherwise emit `integrity_error`.
+5. If `seq == expected + 1`:
+   - `resilient` → $`O(256)`$ heal → event `healed`
+   - `throughput` → event `packet_loss_unrecoverable` (do **not** iterate $`2^{56}`$)
+6. Larger gaps → `error`; EOT → trim with `payload_len` from `SEQ`.
 
 ---
 
-## 8. Mathematical Self-Healing ($`O(256)`$)
+## 8. Mathematical Self-Healing ($`O(256)`$ — resilient only)
 
-When packet $`n`$ is lost and packet $`n+1`$ arrives, the receiver tests all
-256 candidate bytes for the missing step against the next projected sintón.
+When packet $`n`$ is lost and packet $`n+1`$ arrives in **resilient** mode, the
+receiver tests all 256 candidate bytes for the missing step.
 
 - Complexity: $`O(256)`$ modular iterations
 - False-positive collision probability (design target): $`2^{-56}`$
 - Reference timing: ~12 ms on RP2040 (`ARM Cortex-M0+`) under MicroPython
+- **Throughput mode:** single-packet loss is unrecoverable by design
 
 No ACK or retransmission is used for data (Zero-ACK). Handshake alone may retry.
 
@@ -161,11 +175,11 @@ No ACK or retransmission is used for data (Zero-ACK). Handshake alone may retry.
 
 Reference implementation (Sans-I/O package):
 
-- `barn/core.py` — math & crypto
-- `barn/wire.py` — framing
-- `barn/session.py` — state machines (no sockets)
-- `barn/transport.py` — UDP / Wi-Fi adapters
-- `examples/sender_demo.py`, `examples/receiver_demo.py`
+- `barn/core.py` — math, crypto, `MODE_*` / `MASK56`
+- `barn/wire.py` — framing + `pack_chunk_56` / `unpack_chunk_56`
+- `barn/session.py` — `BarnSession` dual-mode state machine (no sockets)
+- `barn/transport.py` — `BarnClient` / `BarnServer`
+- `examples/sender_demo.py`, `examples/receiver_demo.py` (`BARN_MODE`)
 - `tests/audit_barn.py`
 
 
@@ -189,5 +203,5 @@ full 256-bit MAC tags on every data packet.
 
 The following are **not** part of v1.1:
 
-- 56-bit payload packing (~7× throughput vs. 1 byte / packet)
+- On-wire mode negotiation (today both peers configure `mode` locally)
 - Native bindings in C / Rust for constrained and server deployments

@@ -1,12 +1,10 @@
 # BARN — Blind Algebraic Resonance Network (v1.1)
 
-**BARN** is an experimental, platform-agnostic, lightweight `Zero-ACK` transport protocol over UDP. It replaces traditional block ciphers with the coupling of a discrete chaotic dynamical system (modular Hénon map in $`\mathbb{Z}_{2^{64}}`$), featuring non-linear state blinding and $`O(256)`$ mathematical self-healing against single-packet loss without retransmissions.
+**BARN** is an experimental, platform-agnostic, lightweight `Zero-ACK` transport protocol over UDP. It couples a modular Hénon map in $`\mathbb{Z}_{2^{64}}`$ with non-linear state blinding, optional $`O(256)`$ self-healing, and ephemeral X25519 + PSK/HMAC-SHA256 session seeds — pure Python for **CPython** and **MicroPython**.
 
-v1.1 adds **ephemeral session seed negotiation** via Curve25519 (X25519) with mutual authentication using a pre-shared key and HMAC-SHA256 — pure Python for **CPython** and **MicroPython**, no external crypto dependencies.
+The library is **Sans-I/O**: `barn.core` / `barn.wire` / `barn.session` never touch sockets; UDP/Wi-Fi live in `barn.transport`.
 
-The library follows a **Sans-I/O** layout: protocol math and state machines never touch sockets; UDP/Wi-Fi live only in `barn.transport`.
-
-> **Disclaimer:** BARN v1.1 is an experimental research and proof-of-concept protocol. It is not intended to replace audited industry standards like TLS 1.3 or DTLS 1.3 in production environments.
+> **Disclaimer:** Experimental research / PoC. Not a TLS/DTLS replacement.
 
 ---
 
@@ -16,70 +14,69 @@ The library follows a **Sans-I/O** layout: protocol math and state machines neve
 pip install -e .
 ```
 
-Or copy the `barn/` package onto a MicroPython device (no install step required).
+---
+
+## Dual payload modes
+
+| Mode | Constant | Bytes / sintón | Datagrams for $`N`$ bytes | Heal on 1-packet loss | Wire efficiency |
+| :--- | :--- | ---: | :--- | :--- | ---: |
+| **Resilient** (default) | `MODE_RESILIENT` | 1 | $`N`$ | Yes, $`O(256)`$ | 8.3% (1/12) |
+| **Throughput** | `MODE_THROUGHPUT` | 7 | $`\lceil N/7 \rceil`$ | No (`packet_loss_unrecoverable`) | **58.3%** (7/12) |
+
+Both modes keep the top 8 bits of the 64-bit residual as an avalanche integrity margin (`delta >> 56 == 0`). Exact message length is carried in the EOT `SEQ` field so trailing `\x00` padding is trimmed without ambiguity.
+
+```python
+from barn import BarnClient, BarnServer, MODE_THROUGHPUT
+
+BarnServer(psk, mode=MODE_THROUGHPUT).serve_once()
+BarnClient("127.0.0.1", psk, mode=MODE_THROUGHPUT).send(b"hello")
+```
 
 ---
 
-## Package layout (Sans-I/O)
+## Package layout
 
 | Module | Role |
 | :--- | :--- |
-| `barn.core` | $`\mathbb{Z}_{2^{64}}`$ map, projection, X25519, HMAC, seed KDF |
-| `barn.wire` | Encode/decode 44-byte handshake and 12-byte data frames |
-| `barn.session` | `SenderSession` / `ReceiverSession` state machines (no I/O) |
-| `barn.transport` | UDP (+ optional Wi-Fi) adapters that drive the sessions |
+| `barn.core` | Map, projection, X25519, HMAC, mode constants |
+| `barn.wire` | Handshake/data framing + `pack_chunk_56` / `unpack_chunk_56` |
+| `barn.session` | `BarnSession` dual-mode state machine (no I/O) |
+| `barn.transport` | `BarnClient` / `BarnServer` UDP adapters |
 
-Formal wire format: [`SPEC_BARN_v1_1.md`](SPEC_BARN_v1_1.md).
-
----
-
-## Core Architecture & Features
-
-* **Ephemeral Seeds (X25519 + PSK):** Fresh $`(X_0, Y_0)`$ per session from an authenticated DH exchange (44-byte handshake).
-* **Modular Determinism in $`\mathbb{Z}_{2^{64}}`$:** Bit-exact across hosts without floating-point drift.
-* **Non-Linear State Blinding (`project_sinton`):**
-
-```math
-S_{n+1} = x_{n+1} \oplus \mathrm{ROTL}_{64}(y_{n+1} \cdot \phi_{64},\, 17)
-```
-
-* **Zero-ACK Mathematical Self-Healing:** Isolated loss recovered in $`O(256)`$ (collision target $`2^{-56}`$).
-* **Implicit Avalanche Integrity:** Bit flips on the wire desynchronize the orbit (`residue > 255`).
+Spec: [`SPEC_BARN_v1_1.md`](SPEC_BARN_v1_1.md).
 
 ---
 
 ## Quickstart
 
 ```bash
-cp secrets.example.py secrets.py   # same PSK on both peers
+cp secrets.example.py secrets.py
 
-# Terminal A
+# Resilient (default) — two terminals
 python examples/receiver_demo.py
-
-# Terminal B
 python examples/sender_demo.py
 
-# Offline audit (handshake + Sans-I/O heal + entropy)
-python tests/audit_barn.py
-```
+# Throughput 7× (same mode on both sides)
+set BARN_MODE=throughput          # Windows
+# export BARN_MODE=throughput     # Unix
+python examples/receiver_demo.py
+python examples/sender_demo.py
 
-### MicroPython
-
-```bash
-mpremote connect COM3 fs cp -r barn secrets.py :
-mpremote connect COM3 run examples/receiver_demo.py
+python -m tests.audit_barn
 ```
 
 ---
 
 ## Cryptographic Audit
 
-| Metric / Test | Result |
+| Test | Result |
 | :--- | :--- |
-| **X25519 + HMAC handshake** | Matching seeds; rejects 1-bit flips |
-| **Sans-I/O heal roundtrip** | Reconstructs payload with 1 dropped seq |
-| **3-Packet Algebraic Solver (blinded)** | Fails (`????…`) |
-| **Shannon Entropy (max 8.0)** | **~7.93 bits/byte** |
+| X25519 + HMAC handshake | Matching seeds; rejects bit-flips |
+| Resilient + $`O(256)`$ heal | Exact payload rebuild |
+| Throughput packet count | $`\lceil N/7 \rceil`$ vs $`N`$ |
+| Throughput trim / trailing `\x00` | Exact rebuild via EOT length |
+| Throughput loss / bit-flip | `packet_loss_unrecoverable` / `integrity_error` |
+| Shannon entropy (blinded) | **~7.93 bits/byte** |
 
 ---
 

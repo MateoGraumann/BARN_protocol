@@ -13,6 +13,14 @@ except ImportError:  # pragma: no cover — MicroPython fallback
 
 MOD = 2**64
 MASK64 = 0xFFFFFFFFFFFFFFFF
+MASK56 = (1 << 56) - 1
+
+# Payload modes: resilient = 1 B/sinton + O(256) heal; throughput = 7 B/sinton
+MODE_RESILIENT = "resilient"
+MODE_THROUGHPUT = "throughput"
+CHUNK56_LEN = 7
+# 7 payload bytes / 12 UDP bytes ≈ 58.3% wire efficiency in throughput mode
+THROUGHPUT_WIRE_EFFICIENCY = 7.0 / 12.0
 
 # Modular Hénon parameters
 A = 1400003
@@ -27,6 +35,20 @@ END_OF_TRANSMISSION = 0xFFFFFFFFFFFFFFFF
 HANDSHAKE_LEN = 44
 DATA_PACKET_LEN = 12
 SESSION_LABEL = b"BARN-SESSION-V1.1"
+
+
+def validate_mode(mode):
+    if mode not in (MODE_RESILIENT, MODE_THROUGHPUT):
+        raise ValueError("mode must be %r or %r" % (MODE_RESILIENT, MODE_THROUGHPUT))
+    return mode
+
+
+def max_payload_for_mode(mode):
+    """Upper inclusive bound for the plaintext residual domain."""
+    validate_mode(mode)
+    if mode == MODE_RESILIENT:
+        return 0xFF
+    return MASK56
 
 _X25519_P = (1 << 255) - 19
 _X25519_A24 = 121665

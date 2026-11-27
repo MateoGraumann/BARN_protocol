@@ -1,10 +1,16 @@
-# barn — Blind Algebraic Resonance Network (v1.1)
+# barn — Blind Algebraic Resonance Network (v1.1+)
 """Sans-I/O package: core/wire/session have no sockets; transport does UDP."""
 
 from barn.core import (
     MOD,
     A,
     B,
+    MASK56,
+    MASK64,
+    MODE_RESILIENT,
+    MODE_THROUGHPUT,
+    CHUNK56_LEN,
+    THROUGHPUT_WIRE_EFFICIENCY,
     UDP_PORT,
     HANDSHAKE_SEQ,
     HANDSHAKE_LEN,
@@ -16,28 +22,40 @@ from barn.core import (
     x25519_scalarmult,
     x25519_generate_keypair,
     derive_session_seeds,
+    validate_mode,
 )
 from barn.wire import (
     pack_handshake,
     unpack_handshake,
     pack_data,
     unpack_data,
+    pack_chunk_56,
+    unpack_chunk_56,
     build_handshake_packet,
     verify_handshake_packet,
 )
-from barn.session import ChaosTransmitter, ChaosReceiver, SenderSession, ReceiverSession
-from barn.transport import send_message, run_receiver
+from barn.session import (
+    ChaosTransmitter,
+    ChaosReceiver,
+    BarnSession,
+    SenderSession,
+    ReceiverSession,
+)
+from barn.transport import BarnClient, BarnServer, send_message, run_receiver
 
 __version__ = "1.1.0"
 
 __all__ = [
-    "MOD", "A", "B", "UDP_PORT",
-    "HANDSHAKE_SEQ", "HANDSHAKE_LEN", "DATA_PACKET_LEN", "END_OF_TRANSMISSION",
+    "MOD", "A", "B", "MASK56", "MASK64",
+    "MODE_RESILIENT", "MODE_THROUGHPUT", "CHUNK56_LEN", "THROUGHPUT_WIRE_EFFICIENCY",
+    "UDP_PORT", "HANDSHAKE_SEQ", "HANDSHAKE_LEN", "DATA_PACKET_LEN", "END_OF_TRANSMISSION",
     "project_sinton", "recover_state_x", "hmac_sha256",
-    "x25519_scalarmult", "x25519_generate_keypair", "derive_session_seeds",
+    "x25519_scalarmult", "x25519_generate_keypair", "derive_session_seeds", "validate_mode",
     "pack_handshake", "unpack_handshake", "pack_data", "unpack_data",
+    "pack_chunk_56", "unpack_chunk_56",
     "build_handshake_packet", "verify_handshake_packet",
-    "ChaosTransmitter", "ChaosReceiver", "SenderSession", "ReceiverSession",
-    "send_message", "run_receiver",
+    "ChaosTransmitter", "ChaosReceiver", "BarnSession",
+    "SenderSession", "ReceiverSession",
+    "BarnClient", "BarnServer", "send_message", "run_receiver",
     "__version__",
 ]
