@@ -1,11 +1,14 @@
-# rx_barn.py — portable BARN receiver (CPython + MicroPython)
+# rx_barn.py — portable BARN v1.1 receiver (CPython + MicroPython)
 import socket
 import struct
 import time
 
 from barn_config import (
-    MOD, A, B, SEED_X0, SEED_Y0, UDP_PORT,
-    END_OF_TRANSMISSION, recover_state_x
+    MOD, A, B, UDP_PORT, HANDSHAKE_LEN, DATA_PACKET_LEN,
+    END_OF_TRANSMISSION, recover_state_x,
+    x25519_generate_keypair, x25519_scalarmult,
+    build_handshake_packet, verify_handshake_packet,
+    derive_session_seeds,
 )
 
 try:
@@ -16,10 +19,11 @@ except ImportError:
     _HAS_NETWORK = False
 
 try:
-    from secrets import SSID, PASSWORD
+    from secrets import SSID, PASSWORD, PSK
 except ImportError:
     SSID = ""
     PASSWORD = ""
+    PSK = b"CAMBIAR_ESTA_CLAVE_MAESTRA_32B!!"
 
 
 def _now_ms():
@@ -110,6 +114,26 @@ class ChaosReceiver:
         return None
 
 
+def handle_handshake(sock, data: bytes, addr, psk: bytes):
+    """
+    Valida HMAC en O(1) antes de X25519 (mitigación DoS).
+    Devuelve ChaosReceiver inicializado o None.
+    """
+    pub_a = verify_handshake_packet(data, psk)
+    if pub_a is None:
+        print("[RX] Handshake descartado: AUTH_TAG inválido.")
+        return None
+
+    priv_b, pub_b = x25519_generate_keypair()
+    reply = build_handshake_packet(pub_b, psk)
+    sock.sendto(reply, addr)
+
+    shared = x25519_scalarmult(priv_b, pub_a)
+    x0, y0 = derive_session_seeds(shared, pub_a, pub_b)
+    print(f"[RX] Handshake autenticado con {addr}; sesión lista.")
+    return ChaosReceiver(x0, y0)
+
+
 def main():
     bind_ip = "0.0.0.0"
     local_ip = conectar_wifi() if _HAS_NETWORK else None
@@ -117,24 +141,37 @@ def main():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind((bind_ip, UDP_PORT))
 
-    rx = ChaosReceiver(SEED_X0, SEED_Y0)
+    rx = None
     expected_seq = 0
     recovered_bytes = bytearray()
     healed_count = 0
+    session_active = False
 
     listen_hint = local_ip if local_ip else bind_ip
-    print(f"[RX] Esperando flujo blindado con autocuración en {listen_hint}:{UDP_PORT}...")
+    print(f"[RX] Esperando handshake BARN v1.1 en {listen_hint}:{UDP_PORT}...")
 
     while True:
         data, addr = sock.recvfrom(1024)
-        if len(data) != 12:
+
+        # --- Handshake autenticado (44 bytes) ---
+        if len(data) == HANDSHAKE_LEN:
+            new_rx = handle_handshake(sock, data, addr, PSK)
+            if new_rx is not None:
+                rx = new_rx
+                expected_seq = 0
+                recovered_bytes = bytearray()
+                healed_count = 0
+                session_active = True
+                print("[RX] Esperando flujo de datos blindados...")
+            continue
+
+        if len(data) != DATA_PACKET_LEN:
+            continue
+
+        if not session_active or rx is None:
             continue
 
         seq, sinton_publico = struct.unpack("!IQ", data)
-
-        # Descartar preámbulo despertador hasta ver el inicio (seq 0)
-        if expected_seq == 0 and seq != 0:
-            continue
 
         if sinton_publico == END_OF_TRANSMISSION:
             print("[RX] Fin de transmisión recibido.")

@@ -1,17 +1,24 @@
-# tx_barn.py — portable BARN transmitter (CPython + MicroPython)
+# tx_barn.py — portable BARN v1.1 transmitter (CPython + MicroPython)
 import socket
 import struct
 import time
 
 from barn_config import (
-    MOD, A, B, SEED_X0, SEED_Y0, UDP_PORT,
-    END_OF_TRANSMISSION, project_sinton
+    MOD, A, B, UDP_PORT, HANDSHAKE_LEN,
+    END_OF_TRANSMISSION, project_sinton,
+    x25519_generate_keypair, x25519_scalarmult,
+    build_handshake_packet, verify_handshake_packet,
+    derive_session_seeds,
 )
 
 try:
-    from secrets import TARGET_IP
+    from secrets import TARGET_IP, PSK
 except ImportError:
     TARGET_IP = "127.0.0.1"
+    PSK = b"CAMBIAR_ESTA_CLAVE_MAESTRA_32B!!"
+
+HANDSHAKE_RETRIES = 5
+HANDSHAKE_TIMEOUT_S = 1.0
 
 
 class ChaosTransmitter:
@@ -25,22 +32,63 @@ class ChaosTransmitter:
         y_next = (B * self.x) % MOD
         self.x = x_next
         self.y = y_next
-        # Nunca exponemos self.x directamente en la red
         return project_sinton(self.x, self.y)
+
+
+def perform_handshake(sock, target_ip: str, port: int, psk: bytes):
+    """
+    Negociación efímera X25519 + PSK/HMAC-SHA256.
+    Devuelve (x0, y0) de sesión o None si falla.
+    """
+    priv_a, pub_a = x25519_generate_keypair()
+    packet = build_handshake_packet(pub_a, psk)
+    dest = (target_ip, port)
+
+    sock.settimeout(HANDSHAKE_TIMEOUT_S)
+    try:
+        for attempt in range(1, HANDSHAKE_RETRIES + 1):
+            print(f"[TX] Handshake intento {attempt}/{HANDSHAKE_RETRIES}...")
+            sock.sendto(packet, dest)
+            try:
+                data, addr = sock.recvfrom(256)
+            except OSError:
+                continue
+
+            if len(data) != HANDSHAKE_LEN:
+                continue
+
+            pub_b = verify_handshake_packet(data, psk)
+            if pub_b is None:
+                print("[TX] AUTH_TAG del receptor inválido; reintentando...")
+                continue
+
+            shared = x25519_scalarmult(priv_a, pub_b)
+            x0, y0 = derive_session_seeds(shared, pub_a, pub_b)
+            print("[TX] Handshake autenticado OK; semillas de sesión derivadas.")
+            return x0, y0
+    finally:
+        try:
+            sock.settimeout(None)
+        except OSError:
+            pass
+
+    return None
 
 
 def send_message(message: str, target_ip: str, port: int):
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    tx = ChaosTransmitter(SEED_X0, SEED_Y0)
     payload_bytes = message.encode("utf-8")
 
-    print(f"[TX] Iniciando transmisión blindada hacia {target_ip}:{port} ({len(payload_bytes)} bytes)...")
+    print(f"[TX] Iniciando sesión BARN v1.1 hacia {target_ip}:{port} ({len(payload_bytes)} bytes)...")
 
     try:
-        # Preámbulo despertador (ARP / radio / listeners dormidos)
-        warmup_packet = struct.pack("!IQ", 0xFFFFFFFF, 0)
-        sock.sendto(warmup_packet, (target_ip, port))
-        time.sleep(0.5)
+        seeds = perform_handshake(sock, target_ip, port, PSK)
+        if seeds is None:
+            print("[ERROR] Handshake fallido tras agotar reintentos.")
+            return
+
+        x0, y0 = seeds
+        tx = ChaosTransmitter(x0, y0)
 
         for seq, byte_val in enumerate(payload_bytes):
             sinton_publico = tx.step(byte_val)
