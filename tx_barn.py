@@ -1,12 +1,18 @@
-# tx_barn.py
+# tx_barn.py — portable BARN transmitter (CPython + MicroPython)
 import socket
 import struct
 import time
+
 from barn_config import (
     MOD, A, B, SEED_X0, SEED_Y0, UDP_PORT,
     END_OF_TRANSMISSION, project_sinton
 )
-from secrets import TARGET_IP
+
+try:
+    from secrets import TARGET_IP
+except ImportError:
+    TARGET_IP = "127.0.0.1"
+
 
 class ChaosTransmitter:
     def __init__(self, x0: int, y0: int):
@@ -22,6 +28,7 @@ class ChaosTransmitter:
         # Nunca exponemos self.x directamente en la red
         return project_sinton(self.x, self.y)
 
+
 def send_message(message: str, target_ip: str, port: int):
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     tx = ChaosTransmitter(SEED_X0, SEED_Y0)
@@ -30,7 +37,7 @@ def send_message(message: str, target_ip: str, port: int):
     print(f"[TX] Iniciando transmisión blindada hacia {target_ip}:{port} ({len(payload_bytes)} bytes)...")
 
     try:
-        # Preámbulo de activación ARP y radio Wi-Fi en la Pico W
+        # Preámbulo despertador (ARP / radio / listeners dormidos)
         warmup_packet = struct.pack("!IQ", 0xFFFFFFFF, 0)
         sock.sendto(warmup_packet, (target_ip, port))
         time.sleep(0.5)
@@ -38,11 +45,11 @@ def send_message(message: str, target_ip: str, port: int):
         for seq, byte_val in enumerate(payload_bytes):
             sinton_publico = tx.step(byte_val)
 
-            # Simular pérdida real de paquetes en el aire (no consecutivos)
+            # Simular pérdida aislada de paquetes (no consecutivos)
             if seq in (15, 42):
                 print(f"[SIMULACIÓN] Descartando paquete seq={seq} ('{chr(byte_val)}')")
                 continue
-            
+
             packet = struct.pack("!IQ", seq, sinton_publico)
             sock.sendto(packet, (target_ip, port))
             time.sleep(0.025)
@@ -55,6 +62,7 @@ def send_message(message: str, target_ip: str, port: int):
         print(f"[ERROR DE RED] {e}")
     finally:
         sock.close()
+
 
 if __name__ == "__main__":
     texto_prueba = (

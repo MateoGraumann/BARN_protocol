@@ -16,3 +16,5 @@ env/
 Thumbs.db
 .idea/
 .vscode/
+*.swp
+*~

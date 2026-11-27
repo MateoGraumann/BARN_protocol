@@ -1,20 +1,60 @@
-# rx_pico.py
-import network
+# rx_barn.py — portable BARN receiver (CPython + MicroPython)
 import socket
 import struct
 import time
+
 from barn_config import (
     MOD, A, B, SEED_X0, SEED_Y0, UDP_PORT,
     END_OF_TRANSMISSION, recover_state_x
 )
-from secrets import SSID, PASSWORD
+
+try:
+    import network
+    _HAS_NETWORK = True
+except ImportError:
+    network = None
+    _HAS_NETWORK = False
+
+try:
+    from secrets import SSID, PASSWORD
+except ImportError:
+    SSID = ""
+    PASSWORD = ""
+
+
+def _now_ms():
+    """Monotonic milliseconds (MicroPython ticks_ms or CPython perf_counter)."""
+    ticks_ms = getattr(time, "ticks_ms", None)
+    if ticks_ms is not None:
+        return ticks_ms()
+    return time.perf_counter() * 1000.0
+
+
+def _elapsed_ms(t0):
+    """Elapsed milliseconds since t0, portable across runtimes."""
+    ticks_diff = getattr(time, "ticks_diff", None)
+    if ticks_diff is not None:
+        return ticks_diff(_now_ms(), t0)
+    return int(_now_ms() - t0)
+
 
 def conectar_wifi():
+    """Join Wi-Fi when running on MicroPython with network support."""
+    if not _HAS_NETWORK:
+        return None
+    if not SSID:
+        raise RuntimeError(
+            "Wi-Fi required on this platform: set SSID/PASSWORD in secrets.py"
+        )
+
     wlan = network.WLAN(network.STA_IF)
     wlan.active(False)
     time.sleep(0.5)
     wlan.active(True)
-    wlan.config(pm=0xa11140)
+    try:
+        wlan.config(pm=0xa11140)
+    except (ValueError, OSError, TypeError):
+        pass
     wlan.connect(SSID, PASSWORD)
 
     print("Conectando a Wi-Fi...", end="")
@@ -28,8 +68,9 @@ def conectar_wifi():
         raise RuntimeError(f"Error Wi-Fi (código {wlan.status()})")
 
     ip = wlan.ifconfig()[0]
-    print(f"\n[WIFI] Conectado. IP de la Pico W: {ip}")
+    print(f"\n[WIFI] Conectado. IP local: {ip}")
     return ip
+
 
 class ChaosReceiver:
     def __init__(self, x0: int, y0: int):
@@ -52,18 +93,14 @@ class ChaosReceiver:
         Deduce un paquete perdido (n) usando el paquete siguiente (n+1)
         probando los 256 valores posibles del byte perdido.
         """
-        # x_n_libre es x_15 sin byte; y_n es y_15 = (B * x_14) % MOD
         x_n_libre, y_n = self.predict_next_state()
 
         for cand_lost in range(256):
-            # Hipótesis para x_15 y y_16
             x_n_cand = (x_n_libre + cand_lost) % MOD
-            y_next_cand = (B * x_n_cand) % MOD  # Este es y_16
+            y_next_cand = (B * x_n_cand) % MOD
 
-            # x_16 libre usa x_15 y y_15 (y_n)
             x_next_libre = (1 - A * (x_n_cand * x_n_cand) + y_n) % MOD
 
-            # Desenmascarar x_16 real usando y_16 (y_next_cand)
             real_x_next = recover_state_x(sinton_next, y_next_cand)
             delta_next = (real_x_next - x_next_libre) % MOD
 
@@ -72,17 +109,21 @@ class ChaosReceiver:
 
         return None
 
+
 def main():
-    ip_pico = conectar_wifi()
+    bind_ip = "0.0.0.0"
+    local_ip = conectar_wifi() if _HAS_NETWORK else None
+
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.bind(("0.0.0.0", UDP_PORT))
+    sock.bind((bind_ip, UDP_PORT))
 
     rx = ChaosReceiver(SEED_X0, SEED_Y0)
     expected_seq = 0
     recovered_bytes = bytearray()
     healed_count = 0
 
-    print(f"[RX] Esperando flujo blindado con autocuración en {ip_pico}:{UDP_PORT}...")
+    listen_hint = local_ip if local_ip else bind_ip
+    print(f"[RX] Esperando flujo blindado con autocuración en {listen_hint}:{UDP_PORT}...")
 
     while True:
         data, addr = sock.recvfrom(1024)
@@ -115,9 +156,9 @@ def main():
 
         # Caso 2: Se perdió exactamente 1 paquete en el aire
         elif seq == expected_seq + 1:
-            t0 = time.ticks_ms()
+            t0 = _now_ms()
             resultado = rx.heal_single_packet_loss(sinton_publico)
-            dt = time.ticks_diff(time.ticks_ms(), t0)
+            dt = _elapsed_ms(t0)
 
             if resultado is None:
                 print(f"[ERROR] Autocuración fallida en seq {expected_seq}: paquete manipulado.")
@@ -142,4 +183,6 @@ def main():
         print(f"\n--- MENSAJE RECONSTRUIDO (Paquetes autocurados: {healed_count}) ---")
         print(recovered_bytes.decode("utf-8"))
 
-main()
+
+if __name__ == "__main__":
+    main()
