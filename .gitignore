@@ -1,0 +1,18 @@
+# Local secrets (Wi-Fi / target IP)
+secrets.py
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.venv/
+venv/
+env/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
