@@ -79,33 +79,6 @@ On MicroPython, `rx_barn.py` joins Wi-Fi when the `network` module is present. O
 
 ---
 
-## Repository Structure
-
-```text
-BARN_protocol/
-├── README.md               # Overview, benchmarks, quickstart
-├── SPEC_BARN_v1.md         # Formal protocol specification (v1.0)
-├── LICENSE                 # MIT
-├── barn_config.py          # Z_{2^64} math, seeds, non-linear projection
-├── tx_barn.py              # Portable transmitter (CPython / MicroPython)
-├── rx_barn.py              # Portable self-healing receiver
-├── audit_barn.py           # Algebraic attack vs. Shannon entropy audit
-├── secrets.example.py      # Template for SSID / PASSWORD / TARGET_IP
-└── .gitignore              # Excludes secrets.py and caches
-```
-
----
-
-## Roadmap (v1.1)
-
-Not implemented in v1.0:
-
-* Ephemeral handshake: `X25519 + PSK/HMAC-SHA256`
-* 56-bit payload packing (~7× throughput)
-* Native bindings in C / Rust
-
----
-
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
