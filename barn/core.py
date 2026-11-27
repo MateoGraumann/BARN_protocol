@@ -1,6 +1,7 @@
-# barn_config.py — BARN v1.1 core (portable CPython / MicroPython)
+# barn/core.py — pure math & crypto (Sans-I/O; no sockets)
+"""Modular Hénon map, non-linear projection, X25519, HMAC-SHA256, seed KDF."""
+
 import hashlib
-import struct
 
 try:
     from os import urandom as _urandom
@@ -13,15 +14,13 @@ except ImportError:  # pragma: no cover — MicroPython fallback
 MOD = 2**64
 MASK64 = 0xFFFFFFFFFFFFFFFF
 
-# Parámetros no lineales primos en 64 bits (mapa de Hénon modular)
+# Modular Hénon parameters
 A = 1400003
 B = 300007
 
-# Parámetro de difusión bit a bit
 ROT_BITS = 17
 PHI64 = 0x9E3779B97F4A7C15
 
-# Configuración de red / framing
 UDP_PORT = 5005
 HANDSHAKE_SEQ = 0xFFFFFFFE
 END_OF_TRANSMISSION = 0xFFFFFFFFFFFFFFFF
@@ -29,32 +28,31 @@ HANDSHAKE_LEN = 44
 DATA_PACKET_LEN = 12
 SESSION_LABEL = b"BARN-SESSION-V1.1"
 
-# Curve25519 (RFC 7748)
 _X25519_P = (1 << 255) - 19
 _X25519_A24 = 121665
 _X25519_BASE = (9).to_bytes(32, "little")
 
 
-def rotl64(val: int, r: int) -> int:
-    """Rotación circular a la izquierda en 64 bits."""
+def rotl64(val, r):
+    """Left rotate a 64-bit integer."""
     val &= MASK64
     return ((val << r) | (val >> (64 - r))) & MASK64
 
 
-def project_sinton(x: int, y: int) -> int:
-    """Oculta el estado interno x mezclándolo no linealmente con y."""
+def project_sinton(x, y):
+    """Blind internal state x with a non-linear mix of y."""
     mask = rotl64((y * PHI64) & MASK64, ROT_BITS)
     return (x ^ mask) & MASK64
 
 
-def recover_state_x(sinton: int, y: int) -> int:
-    """Recupera el estado interno x a partir del sintón público."""
+def recover_state_x(sinton, y):
+    """Recover x from a public sintón given synchronized y."""
     mask = rotl64((y * PHI64) & MASK64, ROT_BITS)
     return (sinton ^ mask) & MASK64
 
 
-def hmac_sha256(key: bytes, msg: bytes) -> bytes:
-    """HMAC-SHA256 portable (sin módulo hmac; compatible con MicroPython)."""
+def hmac_sha256(key, msg):
+    """Portable HMAC-SHA256 (no hmac module; MicroPython-safe)."""
     block = 64
     if len(key) > block:
         key = hashlib.sha256(key).digest()
@@ -66,8 +64,7 @@ def hmac_sha256(key: bytes, msg: bytes) -> bytes:
     return hashlib.sha256(o_pad + inner).digest()
 
 
-def _const_eq(a: bytes, b: bytes) -> bool:
-    """Comparación en tiempo constante (longitud debe coincidir)."""
+def _const_eq(a, b):
     if len(a) != len(b):
         return False
     diff = 0
@@ -76,15 +73,13 @@ def _const_eq(a: bytes, b: bytes) -> bool:
     return diff == 0
 
 
-def _cswap(swap: int, x: int, y: int):
-    """Conditional swap of two field elements (swap in {0,1})."""
-    mask = - (swap & 1)
+def _cswap(swap, x, y):
+    mask = -(swap & 1)
     t = mask & (x ^ y)
     return x ^ t, y ^ t
 
 
-def _x25519_ladder(k: int, u: int) -> int:
-    """Montgomery ladder for X25519 (RFC 7748)."""
+def _x25519_ladder(k, u):
     x_1 = u % _X25519_P
     x_2, z_2 = 1, 0
     x_3, z_3 = x_1, 1
@@ -116,11 +111,8 @@ def _x25519_ladder(k: int, u: int) -> int:
     return (x_2 * pow(z_2, _X25519_P - 2, _X25519_P)) % _X25519_P
 
 
-def x25519_scalarmult(scalar_bytes: bytes, point_bytes: bytes = None) -> bytes:
-    """
-    Multiplicación escalar X25519 en aritmética entera pura.
-    Si point_bytes es None, usa el generador base u = 9.
-    """
+def x25519_scalarmult(scalar_bytes, point_bytes=None):
+    """X25519 scalar mult in pure integer arithmetic (RFC 7748)."""
     if len(scalar_bytes) != 32:
         raise ValueError("scalar must be 32 bytes")
     if point_bytes is None:
@@ -142,44 +134,20 @@ def x25519_scalarmult(scalar_bytes: bytes, point_bytes: bytes = None) -> bytes:
 
 
 def x25519_generate_keypair():
-    """Genera un par efímero (priv, pub) de 32 bytes cada uno."""
+    """Ephemeral (priv, pub) pair, 32 bytes each."""
     priv = _urandom(32)
     pub = x25519_scalarmult(priv)
     return priv, pub
 
 
-def build_handshake_packet(pub_key: bytes, psk: bytes) -> bytes:
-    """Trama de handshake autenticada: 44 bytes (!I32s8s)."""
-    if len(pub_key) != 32:
-        raise ValueError("pub_key must be 32 bytes")
-    seq_bytes = struct.pack("!I", HANDSHAKE_SEQ)
-    tag = hmac_sha256(psk, seq_bytes + pub_key)[:8]
-    return struct.pack("!I32s8s", HANDSHAKE_SEQ, pub_key, tag)
-
-
-def verify_handshake_packet(packet: bytes, psk: bytes):
-    """
-    Verifica AUTH_TAG en tiempo constante.
-    Devuelve la PUBLIC_KEY (32B) o None si falla.
-    """
-    if len(packet) != HANDSHAKE_LEN:
-        return None
-    seq, pub_key, tag = struct.unpack("!I32s8s", packet)
-    if seq != HANDSHAKE_SEQ:
-        return None
-    seq_bytes = struct.pack("!I", seq)
-    expected = hmac_sha256(psk, seq_bytes + pub_key)[:8]
-    if not _const_eq(tag, expected):
-        return None
-    return pub_key
-
-
-def derive_session_seeds(shared_secret: bytes, pub_a: bytes, pub_b: bytes):
-    """
-    Deriva (x0, y0) de sesión vía
-    SHA-256(b\"BARN-SESSION-V1.1\" || shared || pub_a || pub_b).
-    """
+def derive_session_seeds(shared_secret, pub_a, pub_b):
+    """Derive (x0, y0) from SHA-256(label || shared || pub_a || pub_b)."""
     digest = hashlib.sha256(SESSION_LABEL + shared_secret + pub_a + pub_b).digest()
     x0 = int.from_bytes(digest[0:8], "big")
     y0 = int.from_bytes(digest[8:16], "big")
     return x0, y0
+
+
+def const_eq(a, b):
+    """Public constant-time equality for wire AUTH_TAG checks."""
+    return _const_eq(a, b)

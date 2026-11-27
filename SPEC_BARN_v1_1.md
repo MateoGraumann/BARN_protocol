@@ -159,7 +159,15 @@ No ACK or retransmission is used for data (Zero-ACK). Handshake alone may retry.
 | CPython | OS UDP socket | Pure-Python X25519 + `hashlib.sha256` HMAC |
 | MicroPython | Optional `network.WLAN`, then UDP | Same (no external deps; no `hmac` module required) |
 
-Reference implementations: `tx_barn.py`, `rx_barn.py`, `barn_config.py`.
+Reference implementation (Sans-I/O package):
+
+- `barn/core.py` — math & crypto
+- `barn/wire.py` — framing
+- `barn/session.py` — state machines (no sockets)
+- `barn/transport.py` — UDP / Wi-Fi adapters
+- `examples/sender_demo.py`, `examples/receiver_demo.py`
+- `tests/audit_barn.py`
+
 
 ---
 

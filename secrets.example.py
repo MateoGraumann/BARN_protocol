@@ -1,11 +1,11 @@
 # Copy this file to secrets.py and fill in your local values.
 # secrets.py is gitignored and must never be committed.
 
-# Optional: Wi-Fi credentials for embedded MicroPython nodes (rx_barn.py)
+# Optional: Wi-Fi credentials for embedded MicroPython nodes
 SSID = "YOUR_WIFI_SSID"
 PASSWORD = "YOUR_WIFI_PASSWORD"
 
-# Target IP of the BARN receiver as seen from the transmitter (tx_barn.py)
+# Target IP of the BARN receiver (examples/sender_demo.py)
 # Use 127.0.0.1 for local loopback tests on the same host.
 TARGET_IP = "127.0.0.1"
 

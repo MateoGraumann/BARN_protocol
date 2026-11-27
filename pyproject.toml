@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "barn-protocol"
+version = "1.1.0"
+description = "BARN — Blind Algebraic Resonance Network: Zero-ACK chaotic UDP transport"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+authors = [{ name = "Mateo Graumann" }]
+keywords = ["udp", "iot", "cryptography", "micropython", "chaos", "transport"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Programming Language :: Python :: Implementation :: MicroPython",
+  "Topic :: System :: Networking",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/MateoGraumann/BARN_protocol"
+Specification = "https://github.com/MateoGraumann/BARN_protocol/blob/main/SPEC_BARN_v1_1.md"
+
+[tool.setuptools.packages.find]
+include = ["barn*"]

@@ -1,4 +1,4 @@
-# Local secrets (Wi-Fi / target IP)
+# Local secrets
 secrets.py
 
 # Python
@@ -7,6 +7,9 @@ __pycache__/
 *$py.class
 .Python
 *.egg-info/
+.eggs/
+dist/
+build/
 .venv/
 venv/
 env/
