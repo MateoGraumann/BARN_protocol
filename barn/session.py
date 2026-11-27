@@ -8,7 +8,6 @@ from barn.core import (
     MOD,
     A,
     B,
-    MASK56,
     MODE_RESILIENT,
     MODE_THROUGHPUT,
     CHUNK56_LEN,
@@ -17,6 +16,8 @@ from barn.core import (
     END_OF_TRANSMISSION,
     project_sinton,
     recover_state_x,
+    step_henon,
+    heal_single_packet_loss,
     x25519_generate_keypair,
     x25519_scalarmult,
     derive_session_seeds,
@@ -40,12 +41,11 @@ class ChaosTransmitter:
         self.y = y0 % MOD
 
     def step(self, perturbation):
-        # x_masked = (x_free + payload_int) mod 2^64; payload uses low 8 or 56 bits
-        x_next = (1 - A * (self.x * self.x) + self.y + perturbation) % MOD
-        y_next = (B * self.x) % MOD
+        # Delegates to core (native C or pure Python) for bit-exact Z_{2^64} step
+        x_next, y_next, sinton = step_henon(self.x, self.y, perturbation)
         self.x = x_next
         self.y = y_next
-        return project_sinton(self.x, self.y)
+        return sinton
 
 
 class ChaosReceiver:
@@ -63,17 +63,12 @@ class ChaosReceiver:
         self.y = next_y
 
     def heal_single_packet_loss(self, sinton_next):
-        """O(256) heal — only valid when payload domain is 0..255."""
-        x_n_libre, y_n = self.predict_next_state()
-        for cand_lost in range(256):
-            x_n_cand = (x_n_libre + cand_lost) % MOD
-            y_next_cand = (B * x_n_cand) % MOD
-            x_next_libre = (1 - A * (x_n_cand * x_n_cand) + y_n) % MOD
-            real_x_next = recover_state_x(sinton_next, y_next_cand)
-            delta_next = (real_x_next - x_next_libre) % MOD
-            if delta_next <= 255:
-                return cand_lost, delta_next, real_x_next, y_next_cand
-        return None
+        """O(256) heal via core (native loop or pure Python)."""
+        result = heal_single_packet_loss(self.x, self.y, sinton_next)
+        if result is None:
+            return None
+        lost, curr, _x_curr, _y_curr, x_next, y_next = result
+        return lost, curr, x_next, y_next
 
 
 class BarnSession:

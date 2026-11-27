@@ -13,6 +13,8 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
+import time
+
 from barn.core import (
     MOD,
     A,
@@ -22,11 +24,22 @@ from barn.core import (
     MODE_THROUGHPUT,
     CHUNK56_LEN,
     HANDSHAKE_SEQ,
+    NATIVE_ACCEL_ENABLED,
     project_sinton,
+    recover_state_x,
+    step_henon,
+    heal_single_packet_loss,
+    get_backend_info,
     hmac_sha256,
     x25519_generate_keypair,
     x25519_scalarmult,
     derive_session_seeds,
+    _py_project_sinton,
+    _py_recover_state_x,
+    _py_step_henon,
+    _py_heal_single_packet_loss,
+    _py_rotl64,
+    rotl64,
 )
 from barn.wire import (
     build_handshake_packet,
@@ -223,6 +236,64 @@ def test_throughput_entropy():
     return ent
 
 
+def test_native_bit_exact_and_heal_benchmark():
+    """
+    Compare pure-Python vs active backend over 10k steps.
+    If native is loaded, also benchmark heal O(256) in µs.
+    """
+    print("Backend activo: %s (NATIVE_ACCEL_ENABLED=%s)" % (
+        get_backend_info(), NATIVE_ACCEL_ENABLED))
+
+    x0 = 0x5A8279996ED9EBA1
+    y0 = 0x8F1BBCDCCA62C1D6
+    x_py, y_py = x0, y0
+    x_ac, y_ac = x0, y0
+    for i in range(10000):
+        payload = (i * 131) & 0xFF
+        x_py, y_py, s_py = _py_step_henon(x_py, y_py, payload)
+        x_ac, y_ac, s_ac = step_henon(x_ac, y_ac, payload)
+        assert x_py == x_ac and y_py == y_ac and s_py == s_ac, i
+        assert _py_project_sinton(x_py, y_py) == project_sinton(x_ac, y_ac)
+        assert _py_recover_state_x(s_py, y_py) == recover_state_x(s_ac, y_ac)
+        mixed = (y_py * 0x9E3779B97F4A7C15) & ((1 << 64) - 1)
+        assert _py_rotl64(mixed, 17) == rotl64(mixed, 17)
+
+    # Craft a one-byte gap heal scenario with known lost byte
+    x, y = x0, y0
+    lost_byte = 0x41
+    x1, y1, _s1 = _py_step_henon(x, y, lost_byte)
+    curr_byte = 0x42
+    x2, y2, s2 = _py_step_henon(x1, y1, curr_byte)
+
+    py_heal = _py_heal_single_packet_loss(x, y, s2)
+    ac_heal = heal_single_packet_loss(x, y, s2)
+    assert py_heal is not None and ac_heal is not None
+    assert py_heal[0] == lost_byte and ac_heal[0] == lost_byte
+    assert py_heal[1] == curr_byte and ac_heal[1] == curr_byte
+    assert py_heal[4] == x2 and py_heal[5] == y2
+    assert ac_heal[4] == x2 and ac_heal[5] == y2
+    assert py_heal == ac_heal
+
+    # Benchmark heal (µs): pure Python vs dispatched backend
+    rounds = 500
+    t0 = time.perf_counter()
+    for _ in range(rounds):
+        _py_heal_single_packet_loss(x, y, s2)
+    py_us = (time.perf_counter() - t0) * 1e6 / rounds
+
+    t0 = time.perf_counter()
+    for _ in range(rounds):
+        heal_single_packet_loss(x, y, s2)
+    ac_us = (time.perf_counter() - t0) * 1e6 / rounds
+
+    print("Heal O(256): pure-Python %.2f µs/call | active backend %.2f µs/call" % (
+        py_us, ac_us))
+    if NATIVE_ACCEL_ENABLED and ac_us > 0:
+        print("Speedup vs Python: %.2fx" % (py_us / ac_us))
+    elif not NATIVE_ACCEL_ENABLED:
+        print("(Native library not loaded — build with: python -m barn._native.build)")
+
+
 if __name__ == "__main__":
     print("=== 0. HANDSHAKE X25519 + HMAC-SHA256 ===")
     x0, y0 = test_handshake_x25519_hmac()
@@ -231,6 +302,10 @@ if __name__ == "__main__":
     print("\n=== 0b. CHUNK56 HELPERS ===")
     test_chunk56_helpers()
     print("OK — pack/unpack_chunk_56")
+
+    print("\n=== 0c. NATIVE ↔ PYTHON BIT-EXACT + HEAL BENCH ===")
+    test_native_bit_exact_and_heal_benchmark()
+    print("OK — 10k steps + heal bit-exact")
 
     print("\n=== 1. RESILIENT ROUNDTRIP + O(256) HEAL ===")
     test_resilient_heal()

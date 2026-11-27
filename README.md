@@ -14,6 +14,18 @@ The library is **Sans-I/O**: `barn.core` / `barn.wire` / `barn.session` never to
 pip install -e .
 ```
 
+### Optional native accelerator (C)
+
+The modular map, projection, and $`O(256)`$ heal can run in a small C99 library
+loaded via `ctypes`. If the shared object is missing (or you are on MicroPython),
+BARN falls back automatically to pure Python — same bit-exact $`\mathbb{Z}_{2^{64}}`$ results.
+
+```bash
+python -m barn._native.build   # needs gcc, clang, or MSVC cl
+python -c "from barn import get_backend_info; print(get_backend_info())"
+```
+
+Produces `barn/_native/barn_core.{so,dylib,dll}` (gitignored).
 ---
 
 ## Dual payload modes
@@ -38,10 +50,11 @@ BarnClient("127.0.0.1", psk, mode=MODE_THROUGHPUT).send(b"hello")
 
 | Module | Role |
 | :--- | :--- |
-| `barn.core` | Map, projection, X25519, HMAC, mode constants |
+| `barn.core` | Map, projection, X25519, HMAC, mode constants (+ optional C via ctypes) |
 | `barn.wire` | Handshake/data framing + `pack_chunk_56` / `unpack_chunk_56` |
 | `barn.session` | `BarnSession` dual-mode state machine (no I/O) |
 | `barn.transport` | `BarnClient` / `BarnServer` UDP adapters |
+| `barn._native` | Optional C99 `barn_core.c` + `python -m barn._native.build` |
 
 Spec: [`SPEC_BARN_v1_1.md`](SPEC_BARN_v1_1.md).
 

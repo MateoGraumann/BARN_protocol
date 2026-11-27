@@ -1,7 +1,8 @@
-# barn/core.py — pure math & crypto (Sans-I/O; no sockets)
-"""Modular Hénon map, non-linear projection, X25519, HMAC-SHA256, seed KDF."""
+# barn/core.py — math & crypto with optional native C accel (ctypes) + pure-Python fallback
+"""Modular Hénon map, projection, X25519, HMAC-SHA256, seed KDF (Sans-I/O)."""
 
 import hashlib
+from pathlib import Path
 
 try:
     from os import urandom as _urandom
@@ -15,17 +16,13 @@ MOD = 2**64
 MASK64 = 0xFFFFFFFFFFFFFFFF
 MASK56 = (1 << 56) - 1
 
-# Payload modes: resilient = 1 B/sinton + O(256) heal; throughput = 7 B/sinton
 MODE_RESILIENT = "resilient"
 MODE_THROUGHPUT = "throughput"
 CHUNK56_LEN = 7
-# 7 payload bytes / 12 UDP bytes ≈ 58.3% wire efficiency in throughput mode
 THROUGHPUT_WIRE_EFFICIENCY = 7.0 / 12.0
 
-# Modular Hénon parameters
 A = 1400003
 B = 300007
-
 ROT_BITS = 17
 PHI64 = 0x9E3779B97F4A7C15
 
@@ -36,6 +33,13 @@ HANDSHAKE_LEN = 44
 DATA_PACKET_LEN = 12
 SESSION_LABEL = b"BARN-SESSION-V1.1"
 
+_X25519_P = (1 << 255) - 19
+_X25519_A24 = 121665
+_X25519_BASE = (9).to_bytes(32, "little")
+
+NATIVE_ACCEL_ENABLED = False
+_native = None
+
 
 def validate_mode(mode):
     if mode not in (MODE_RESILIENT, MODE_THROUGHPUT):
@@ -44,37 +48,244 @@ def validate_mode(mode):
 
 
 def max_payload_for_mode(mode):
-    """Upper inclusive bound for the plaintext residual domain."""
     validate_mode(mode)
     if mode == MODE_RESILIENT:
         return 0xFF
     return MASK56
 
-_X25519_P = (1 << 255) - 19
-_X25519_A24 = 121665
-_X25519_BASE = (9).to_bytes(32, "little")
 
+# ---------------------------------------------------------------------------
+# Pure-Python backends (always available; MicroPython-safe)
+# ---------------------------------------------------------------------------
 
-def rotl64(val, r):
-    """Left rotate a 64-bit integer."""
+def _py_rotl64(val, r):
     val &= MASK64
+    r &= 63
+    if r == 0:
+        return val
     return ((val << r) | (val >> (64 - r))) & MASK64
 
 
-def project_sinton(x, y):
-    """Blind internal state x with a non-linear mix of y."""
-    mask = rotl64((y * PHI64) & MASK64, ROT_BITS)
+def _py_project_sinton(x, y):
+    mask = _py_rotl64((y * PHI64) & MASK64, ROT_BITS)
     return (x ^ mask) & MASK64
 
 
-def recover_state_x(sinton, y):
-    """Recover x from a public sintón given synchronized y."""
-    mask = rotl64((y * PHI64) & MASK64, ROT_BITS)
+def _py_recover_state_x(sinton, y):
+    mask = _py_rotl64((y * PHI64) & MASK64, ROT_BITS)
     return (sinton ^ mask) & MASK64
 
 
+def _py_step_henon(x, y, payload_int):
+    x_next = (1 - A * (x * x) + y + payload_int) % MOD
+    y_next = (B * x) % MOD
+    return x_next, y_next, _py_project_sinton(x_next, y_next)
+
+
+def _py_heal_single_packet_loss(x_prev, y_prev, sinton_next):
+    """
+    O(256) heal. Returns (lost, curr, x_curr, y_curr, x_next, y_next) or None.
+    Requires exactly one valid candidate (collision → None).
+    """
+    x_n_libre = (1 - A * (x_prev * x_prev) + y_prev) % MOD
+    y_n = (B * x_prev) % MOD
+    found = None
+
+    for cand_lost in range(256):
+        x_n_cand = (x_n_libre + cand_lost) % MOD
+        y_next_cand = (B * x_n_cand) % MOD
+        x_next_libre = (1 - A * (x_n_cand * x_n_cand) + y_n) % MOD
+        real_x_next = _py_recover_state_x(sinton_next, y_next_cand)
+        delta_next = (real_x_next - x_next_libre) % MOD
+        if delta_next <= 255:
+            if found is not None:
+                return None  # collision
+            found = (
+                cand_lost,
+                delta_next,
+                x_n_cand,
+                y_n,
+                real_x_next,
+                y_next_cand,
+            )
+    return found
+
+
+# ---------------------------------------------------------------------------
+# Optional ctypes native loader
+# ---------------------------------------------------------------------------
+
+def _native_library_candidates():
+    base = Path(__file__).resolve().parent / "_native"
+    return [
+        base / "barn_core.dll",
+        base / "barn_core.dylib",
+        base / "barn_core.so",
+    ]
+
+
+def _try_load_native():
+    try:
+        import ctypes
+    except ImportError:
+        return None
+
+    lib = None
+    last_err = None
+    for path in _native_library_candidates():
+        if not path.is_file():
+            continue
+        try:
+            lib = ctypes.CDLL(str(path))
+            break
+        except OSError as exc:
+            last_err = exc
+            lib = None
+    if lib is None:
+        return None
+
+    try:
+        lib.barn_rotl64.argtypes = [ctypes.c_uint64, ctypes.c_uint]
+        lib.barn_rotl64.restype = ctypes.c_uint64
+
+        lib.barn_project_sinton.argtypes = [ctypes.c_uint64, ctypes.c_uint64]
+        lib.barn_project_sinton.restype = ctypes.c_uint64
+
+        lib.barn_recover_state_x.argtypes = [ctypes.c_uint64, ctypes.c_uint64]
+        lib.barn_recover_state_x.restype = ctypes.c_uint64
+
+        lib.barn_step_henon.argtypes = [
+            ctypes.c_uint64, ctypes.c_uint64, ctypes.c_uint64,
+            ctypes.POINTER(ctypes.c_uint64),
+            ctypes.POINTER(ctypes.c_uint64),
+            ctypes.POINTER(ctypes.c_uint64),
+        ]
+        lib.barn_step_henon.restype = None
+
+        lib.barn_heal_single_loss.argtypes = [
+            ctypes.c_uint64, ctypes.c_uint64, ctypes.c_uint64,
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.POINTER(ctypes.c_uint64),
+            ctypes.POINTER(ctypes.c_uint64),
+            ctypes.POINTER(ctypes.c_uint64),
+            ctypes.POINTER(ctypes.c_uint64),
+        ]
+        lib.barn_heal_single_loss.restype = ctypes.c_int
+    except AttributeError:
+        return None
+
+    return lib
+
+
+def _c_rotl64(val, r):
+    return int(_native.barn_rotl64(val & MASK64, r & 63))
+
+
+def _c_project_sinton(x, y):
+    return int(_native.barn_project_sinton(x & MASK64, y & MASK64))
+
+
+def _c_recover_state_x(sinton, y):
+    return int(_native.barn_recover_state_x(sinton & MASK64, y & MASK64))
+
+
+def _c_step_henon(x, y, payload_int):
+    import ctypes
+    ox = ctypes.c_uint64()
+    oy = ctypes.c_uint64()
+    osinton = ctypes.c_uint64()
+    _native.barn_step_henon(
+        x & MASK64, y & MASK64, payload_int & MASK64,
+        ctypes.byref(ox), ctypes.byref(oy), ctypes.byref(osinton),
+    )
+    return int(ox.value), int(oy.value), int(osinton.value)
+
+
+def _c_heal_single_packet_loss(x_prev, y_prev, sinton_next):
+    import ctypes
+    lost = ctypes.c_uint8()
+    x_curr = ctypes.c_uint64()
+    y_curr = ctypes.c_uint64()
+    x_next = ctypes.c_uint64()
+    y_next = ctypes.c_uint64()
+    ok = _native.barn_heal_single_loss(
+        x_prev & MASK64, y_prev & MASK64, sinton_next & MASK64,
+        ctypes.byref(lost),
+        ctypes.byref(x_curr), ctypes.byref(y_curr),
+        ctypes.byref(x_next), ctypes.byref(y_next),
+    )
+    if not ok:
+        return None
+    # Derive current payload byte from returned states (matches Python heal)
+    x_next_libre = (1 - A * (int(x_curr.value) * int(x_curr.value)) + int(y_curr.value)) % MOD
+    curr = (int(x_next.value) - x_next_libre) % MOD
+    if curr > 255:
+        return None
+    return (
+        int(lost.value),
+        curr,
+        int(x_curr.value),
+        int(y_curr.value),
+        int(x_next.value),
+        int(y_next.value),
+    )
+
+
+try:
+    _native = _try_load_native()
+    if _native is not None:
+        NATIVE_ACCEL_ENABLED = True
+except (ImportError, OSError, AttributeError):
+    _native = None
+    NATIVE_ACCEL_ENABLED = False
+
+
+def get_backend_info():
+    if NATIVE_ACCEL_ENABLED:
+        return "native-c (ctypes)"
+    return "pure-python"
+
+
+def rotl64(val, r):
+    if NATIVE_ACCEL_ENABLED:
+        return _c_rotl64(val, r)
+    return _py_rotl64(val, r)
+
+
+def project_sinton(x, y):
+    if NATIVE_ACCEL_ENABLED:
+        return _c_project_sinton(x, y)
+    return _py_project_sinton(x, y)
+
+
+def recover_state_x(sinton, y):
+    if NATIVE_ACCEL_ENABLED:
+        return _c_recover_state_x(sinton, y)
+    return _py_recover_state_x(sinton, y)
+
+
+def step_henon(x, y, payload_int):
+    """One attractor step + projected sintón. Returns (x_next, y_next, sinton)."""
+    if NATIVE_ACCEL_ENABLED:
+        return _c_step_henon(x, y, payload_int)
+    return _py_step_henon(x, y, payload_int)
+
+
+def heal_single_packet_loss(x_prev, y_prev, sinton_next):
+    """
+    O(256) self-heal. Returns
+    (lost_byte, curr_byte, x_curr, y_curr, x_next, y_next) or None.
+    """
+    if NATIVE_ACCEL_ENABLED:
+        return _c_heal_single_packet_loss(x_prev, y_prev, sinton_next)
+    return _py_heal_single_packet_loss(x_prev, y_prev, sinton_next)
+
+
+# ---------------------------------------------------------------------------
+# Crypto helpers (Python only)
+# ---------------------------------------------------------------------------
+
 def hmac_sha256(key, msg):
-    """Portable HMAC-SHA256 (no hmac module; MicroPython-safe)."""
     block = 64
     if len(key) > block:
         key = hashlib.sha256(key).digest()
@@ -134,7 +345,6 @@ def _x25519_ladder(k, u):
 
 
 def x25519_scalarmult(scalar_bytes, point_bytes=None):
-    """X25519 scalar mult in pure integer arithmetic (RFC 7748)."""
     if len(scalar_bytes) != 32:
         raise ValueError("scalar must be 32 bytes")
     if point_bytes is None:
@@ -156,14 +366,12 @@ def x25519_scalarmult(scalar_bytes, point_bytes=None):
 
 
 def x25519_generate_keypair():
-    """Ephemeral (priv, pub) pair, 32 bytes each."""
     priv = _urandom(32)
     pub = x25519_scalarmult(priv)
     return priv, pub
 
 
 def derive_session_seeds(shared_secret, pub_a, pub_b):
-    """Derive (x0, y0) from SHA-256(label || shared || pub_a || pub_b)."""
     digest = hashlib.sha256(SESSION_LABEL + shared_secret + pub_a + pub_b).digest()
     x0 = int.from_bytes(digest[0:8], "big")
     y0 = int.from_bytes(digest[8:16], "big")
@@ -171,5 +379,4 @@ def derive_session_seeds(shared_secret, pub_a, pub_b):
 
 
 def const_eq(a, b):
-    """Public constant-time equality for wire AUTH_TAG checks."""
     return _const_eq(a, b)

@@ -1,6 +1,15 @@
 # Local secrets
 secrets.py
 
+# Native shared libraries (built via python -m barn._native.build)
+barn/_native/*.so
+barn/_native/*.dylib
+barn/_native/*.dll
+barn/_native/*.obj
+barn/_native/*.exp
+barn/_native/*.lib
+barn/_native/*.o
+
 # Python
 __pycache__/
 *.py[cod]
