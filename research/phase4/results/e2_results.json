@@ -1,0 +1,481 @@
+{
+  "experiment": "E2_Chosen_Plaintext_Distinguishers",
+  "elapsed_seconds": 15.274283900042064,
+  "total_hypothesis_tests": 75,
+  "significant_after_holm_bonferroni_alpha05": [
+    {
+      "test": "same_seed_bit_0",
+      "raw_p": 0.0,
+      "holm_bonferroni_p": 0.0
+    },
+    {
+      "test": "same_seed_bit_1",
+      "raw_p": 0.0,
+      "holm_bonferroni_p": 0.0
+    },
+    {
+      "test": "same_seed_bit_4",
+      "raw_p": 0.0,
+      "holm_bonferroni_p": 0.0
+    },
+    {
+      "test": "same_seed_bit_7",
+      "raw_p": 0.0,
+      "holm_bonferroni_p": 0.0
+    },
+    {
+      "test": "same_seed_bit_17",
+      "raw_p": 0.0,
+      "holm_bonferroni_p": 0.0
+    },
+    {
+      "test": "same_seed_bit_31",
+      "raw_p": 0.0,
+      "holm_bonferroni_p": 0.0
+    },
+    {
+      "test": "same_seed_bit_55",
+      "raw_p": 0.0,
+      "holm_bonferroni_p": 0.0
+    }
+  ],
+  "single_trace_patterns_and_correlations": {
+    "control_uniform": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998414008023826,
+        "byte_chi2": 287.7265625,
+        "byte_chi2_p": 0.0777095438935396,
+        "monobit_ones_frac": 0.4995136260986328,
+        "monobit_p": 0.3192045963190675,
+        "lag1_byte_pearson_r": 0.0013385195013013388,
+        "lag1_byte_p": 0.6279675140823341
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 31.978087041445402,
+        "xor_hamming_std": 3.93112848688039,
+        "xor_hamming_p": 0.47557374886441484,
+        "lsb_flip_rate": 0.5031435024110358,
+        "lsb_flip_p": 0.4255103653979684,
+        "sinton_lag1_pearson_r": 0.007844630001248264,
+        "sinton_lag1_p": 0.3153685732147336
+      }
+    },
+    "resilient_const_0x00": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998376208504062,
+        "byte_chi2": 294.54296875,
+        "byte_chi2_p": 0.044844340172519426,
+        "monobit_ones_frac": 0.49924373626708984,
+        "monobit_p": 0.12142304264106185,
+        "lag1_byte_pearson_r": -0.0037712080149299963,
+        "lag1_byte_p": 0.172155710626845
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 31.965024720747117,
+        "xor_hamming_std": 4.045225615672593,
+        "xor_hamming_p": 0.2684707721988854,
+        "lsb_flip_rate": 0.49624610877128733,
+        "lsb_flip_p": 0.3405122294329602,
+        "sinton_lag1_pearson_r": -0.00899302818603716,
+        "sinton_lag1_p": 0.24972897627858656
+      }
+    },
+    "resilient_const_0x01": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998409628606799,
+        "byte_chi2": 289.05078125,
+        "byte_chi2_p": 0.07014952036423501,
+        "monobit_ones_frac": 0.49973106384277344,
+        "monobit_p": 0.5817836389652042,
+        "lag1_byte_pearson_r": 0.0007927939118252206,
+        "lag1_byte_p": 0.7740983328412808
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 31.924739058780442,
+        "xor_hamming_std": 4.010790877534528,
+        "xor_hamming_p": 0.01632908382805222,
+        "lsb_flip_rate": 0.49691753647073184,
+        "lsb_flip_p": 0.43464236162906605,
+        "sinton_lag1_pearson_r": 0.005488035705929867,
+        "sinton_lag1_p": 0.48243047871619604
+      }
+    },
+    "resilient_const_0xFF": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998445348485355,
+        "byte_chi2": 282.6953125,
+        "byte_chi2_p": 0.11240153730380857,
+        "monobit_ones_frac": 0.5005283355712891,
+        "monobit_p": 0.2792386423908979,
+        "lag1_byte_pearson_r": -0.003268676709134567,
+        "lag1_byte_p": 0.23666066549182327
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 31.928828663858877,
+        "xor_hamming_std": 4.0256230400739135,
+        "xor_hamming_p": 0.023658065498761642,
+        "lsb_flip_rate": 0.4941097479094183,
+        "lsb_flip_p": 0.133600074065998,
+        "sinton_lag1_pearson_r": 0.0067387964094447455,
+        "sinton_lag1_p": 0.3884214564532365
+      }
+    },
+    "resilient_const_0xAA": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998608873946653,
+        "byte_chi2": 253.23046875,
+        "byte_chi2_p": 0.5195383605302604,
+        "monobit_ones_frac": 0.4989452362060547,
+        "monobit_p": 0.030760575716306304,
+        "lag1_byte_pearson_r": -7.394134850221765e-05,
+        "lag1_byte_p": 0.9786437634063143
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 31.98968442898126,
+        "xor_hamming_std": 4.0222877260901715,
+        "xor_hamming_p": 0.7427274891357039,
+        "lsb_flip_rate": 0.4975279252884087,
+        "lsb_flip_p": 0.5319598108845222,
+        "sinton_lag1_pearson_r": 0.010507633862054137,
+        "sinton_lag1_p": 0.17866702884634292
+      }
+    },
+    "resilient_sequential": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998765924749433,
+        "byte_chi2": 224.2890625,
+        "byte_chi2_p": 0.9175610874259225,
+        "monobit_ones_frac": 0.5000333786010742,
+        "monobit_p": 0.945499560200119,
+        "lag1_byte_pearson_r": 0.0011997047009142735,
+        "lag1_byte_p": 0.6640460236468391
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 31.996948055911616,
+        "xor_hamming_std": 3.9952196867820313,
+        "xor_hamming_p": 0.9221136671750181,
+        "lsb_flip_rate": 0.5024720747115913,
+        "lsb_flip_p": 0.5319598108845222,
+        "sinton_lag1_pearson_r": -0.005742847017245088,
+        "sinton_lag1_p": 0.46233221087965953
+      }
+    },
+    "resilient_powers_of_2": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998479147231611,
+        "byte_chi2": 276.08203125,
+        "byte_chi2_p": 0.17404432400516617,
+        "monobit_ones_frac": 0.5005254745483398,
+        "monobit_p": 0.2818503956278926,
+        "lag1_byte_pearson_r": -0.004232988442527345,
+        "lag1_byte_p": 0.12540109053702864
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 31.99951168894586,
+        "xor_hamming_std": 3.9773975039981315,
+        "xor_hamming_p": 0.9874629147257047,
+        "lsb_flip_rate": 0.5071720686077031,
+        "lsb_flip_p": 0.06751915479374664,
+        "sinton_lag1_pearson_r": -0.0071724743821458565,
+        "sinton_lag1_p": 0.3586238597106064
+      }
+    },
+    "resilient_repeating_pattern": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998668773563896,
+        "byte_chi2": 242.44921875,
+        "byte_chi2_p": 0.7038472341081945,
+        "monobit_ones_frac": 0.5003538131713867,
+        "monobit_p": 0.4686917058827751,
+        "lag1_byte_pearson_r": 0.0032576938394337555,
+        "lag1_byte_p": 0.23823951886208558
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 31.947079289507418,
+        "xor_hamming_std": 4.011649989366603,
+        "xor_hamming_p": 0.09134548696675558,
+        "lsb_flip_rate": 0.5018006470121468,
+        "lsb_flip_p": 0.650450096021441,
+        "sinton_lag1_pearson_r": 0.00498665690672075,
+        "sinton_lag1_p": 0.5233253566916131
+      }
+    },
+    "throughput_const_zeros": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998796975346741,
+        "byte_chi2": 218.90625,
+        "byte_chi2_p": 0.9505989654671544,
+        "monobit_ones_frac": 0.49981689453125,
+        "monobit_p": 0.7076604666545525,
+        "lag1_byte_pearson_r": -0.0025119175411779846,
+        "lag1_byte_p": 0.36313871414572935
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 32.0079350546298,
+        "xor_hamming_std": 4.011040190956851,
+        "xor_hamming_p": 0.8001111372386054,
+        "lsb_flip_rate": 0.5014954526033083,
+        "lsb_flip_p": 0.707653174451725,
+        "sinton_lag1_pearson_r": -0.004205911612028369,
+        "sinton_lag1_p": 0.5903688736417253
+      }
+    },
+    "throughput_const_ones": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998565803711328,
+        "byte_chi2": 259.40625,
+        "byte_chi2_p": 0.41157972062644904,
+        "monobit_ones_frac": 0.5001630783081055,
+        "monobit_p": 0.7383913493019398,
+        "lag1_byte_pearson_r": -0.0014373175377104318,
+        "lag1_byte_p": 0.6028141797828115
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 32.02136360861869,
+        "xor_hamming_std": 3.9813436219155682,
+        "xor_hamming_p": 0.49222035983651813,
+        "lsb_flip_rate": 0.5043642800463896,
+        "lsb_flip_p": 0.26725328183502917,
+        "sinton_lag1_pearson_r": 0.01751906381829113,
+        "sinton_lag1_p": 0.024937294029577676
+      }
+    },
+    "throughput_powers_of_2": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998472209007378,
+        "byte_chi2": 277.53515625,
+        "byte_chi2_p": 0.1588438065673518,
+        "monobit_ones_frac": 0.4996376037597656,
+        "monobit_p": 0.457973740997192,
+        "lag1_byte_pearson_r": -0.00030731217303560246,
+        "lag1_byte_p": 0.9114122291889789
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 32.001709088689495,
+        "xor_hamming_std": 3.9823663088243864,
+        "xor_hamming_p": 0.9561951776695191,
+        "lsb_flip_rate": 0.49783311969724714,
+        "lsb_flip_p": 0.5844544849150627,
+        "sinton_lag1_pearson_r": 0.002910712107782535,
+        "sinton_lag1_p": 0.7094966855321679
+      }
+    },
+    "throughput_sequential": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.998712235366906,
+        "byte_chi2": 233.6875,
+        "byte_chi2_p": 0.8268139794855177,
+        "monobit_ones_frac": 0.5006809234619141,
+        "monobit_p": 0.1631572395495393,
+        "lag1_byte_pearson_r": -0.0021056115526801207,
+        "lag1_byte_p": 0.44587889919859947
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 32.02935970213026,
+        "xor_hamming_std": 3.9900449733420644,
+        "xor_hamming_p": 0.34631045521382353,
+        "lsb_flip_rate": 0.4933162424464384,
+        "lsb_flip_p": 0.08853187289113615,
+        "sinton_lag1_pearson_r": 0.009099435291043257,
+        "sinton_lag1_p": 0.24416984252582474
+      }
+    },
+    "throughput_repeating": {
+      "byte": {
+        "n_bytes": 131072,
+        "shannon_entropy_bits_per_byte": 7.99861044784252,
+        "byte_chi2": 252.84765625,
+        "byte_chi2_p": 0.526323033641989,
+        "monobit_ones_frac": 0.5000276565551758,
+        "monobit_p": 0.9548314724021423,
+        "lag1_byte_pearson_r": 0.0031163227154107223,
+        "lag1_byte_p": 0.2592282807270532
+      },
+      "transition": {
+        "n_transitions": 16383,
+        "xor_hamming_mean": 32.01080388207288,
+        "xor_hamming_std": 3.9958555080352745,
+        "xor_hamming_p": 0.7293008000564447,
+        "lsb_flip_rate": 0.5002136360861869,
+        "lsb_flip_p": 0.9626119027515764,
+        "sinton_lag1_pearson_r": -0.006624853219865269,
+        "sinton_lag1_p": 0.39649369975836857
+      }
+    }
+  },
+  "single_bit_flip_cpa": {
+    "same_seed_primitive": {
+      "bit_0": {
+        "n_trials": 2000,
+        "joint_pattern_hits": 2000,
+        "joint_rate": 1.0,
+        "uniform_expected_rate": 0.5,
+        "empirical_advantage": 0.5,
+        "ci95": [
+          0.9980829527187469,
+          0.9999999999999998
+        ],
+        "p_value": 0.0,
+        "step2_lsb_zero_rate": 0.6845
+      },
+      "bit_1": {
+        "n_trials": 2000,
+        "joint_pattern_hits": 2000,
+        "joint_rate": 1.0,
+        "uniform_expected_rate": 0.25,
+        "empirical_advantage": 0.75,
+        "ci95": [
+          0.9980829527187469,
+          0.9999999999999998
+        ],
+        "p_value": 0.0,
+        "step2_lsb_zero_rate": 0.3755
+      },
+      "bit_4": {
+        "n_trials": 2000,
+        "joint_pattern_hits": 2000,
+        "joint_rate": 1.0,
+        "uniform_expected_rate": 0.03125,
+        "empirical_advantage": 0.96875,
+        "ci95": [
+          0.9980829527187469,
+          0.9999999999999998
+        ],
+        "p_value": 0.0,
+        "step2_lsb_zero_rate": 0.0475
+      },
+      "bit_7": {
+        "n_trials": 2000,
+        "joint_pattern_hits": 2000,
+        "joint_rate": 1.0,
+        "uniform_expected_rate": 0.00390625,
+        "empirical_advantage": 0.99609375,
+        "ci95": [
+          0.9980829527187469,
+          0.9999999999999998
+        ],
+        "p_value": 0.0,
+        "step2_lsb_zero_rate": 0.642
+      },
+      "bit_17": {
+        "n_trials": 2000,
+        "joint_pattern_hits": 2000,
+        "joint_rate": 1.0,
+        "uniform_expected_rate": 3.814697265625e-06,
+        "empirical_advantage": 0.9999961853027344,
+        "ci95": [
+          0.9980829527187469,
+          0.9999999999999998
+        ],
+        "p_value": 0.0,
+        "step2_lsb_zero_rate": 0.7135
+      },
+      "bit_31": {
+        "n_trials": 2000,
+        "joint_pattern_hits": 2000,
+        "joint_rate": 1.0,
+        "uniform_expected_rate": 2.3283064365386963e-10,
+        "empirical_advantage": 0.9999999997671694,
+        "ci95": [
+          0.9980829527187469,
+          0.9999999999999998
+        ],
+        "p_value": 0.0,
+        "step2_lsb_zero_rate": 0.976
+      },
+      "bit_55": {
+        "n_trials": 2000,
+        "joint_pattern_hits": 2000,
+        "joint_rate": 1.0,
+        "uniform_expected_rate": 1.3877787807814457e-17,
+        "empirical_advantage": 1.0,
+        "ci95": [
+          0.9980829527187469,
+          0.9999999999999998
+        ],
+        "p_value": 0.0,
+        "step2_lsb_zero_rate": 1.0
+      }
+    },
+    "fresh_x25519_session": {
+      "resilient": {
+        "sessions_pairs": 256,
+        "lsb_diff_one_rate": 0.4609375,
+        "lsb_ci95": [
+          0.40090361566150806,
+          0.5221263731217632
+        ],
+        "lsb_p": 0.23496858381468,
+        "xor_hamming_mean": 32.0234375,
+        "xor_hamming_p": 0.9275768733279709
+      },
+      "throughput": {
+        "sessions_pairs": 256,
+        "lsb_diff_one_rate": 0.58984375,
+        "lsb_ci95": [
+          0.5286958295312854,
+          0.6483351962671908
+        ],
+        "lsb_p": 0.004818913568992332,
+        "xor_hamming_mean": 31.6640625,
+        "xor_hamming_p": 0.20924650467136188
+      }
+    }
+  },
+  "cross_session_correlations": {
+    "resilient": {
+      "n_sessions": 256,
+      "first_sinton_bytes": {
+        "n_bytes": 2048,
+        "shannon_entropy_bits_per_byte": 7.899813517827137,
+        "byte_chi2": 278.75,
+        "byte_chi2_p": 0.14686183423662164,
+        "monobit_ones_frac": 0.499755859375,
+        "monobit_p": 0.9501646619415056,
+        "lag1_byte_pearson_r": -0.01310419661230313,
+        "lag1_byte_p": 0.5534845338400345
+      },
+      "first_vs_last_pearson_r": -0.032834283592281806,
+      "first_vs_last_p": 0.6010308981602354
+    },
+    "throughput": {
+      "n_sessions": 256,
+      "first_sinton_bytes": {
+        "n_bytes": 2048,
+        "shannon_entropy_bits_per_byte": 7.904325535599918,
+        "byte_chi2": 268.0,
+        "byte_chi2_p": 0.27573758893879396,
+        "monobit_ones_frac": 0.4957275390625,
+        "monobit_p": 0.27406463860982333,
+        "lag1_byte_pearson_r": 0.004036615717802821,
+        "lag1_byte_p": 0.8551739083312243
+      },
+      "first_vs_last_pearson_r": -0.10639123958775563,
+      "first_vs_last_p": 0.08936556027611511
+    }
+  }
+}

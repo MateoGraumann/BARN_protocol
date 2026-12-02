@@ -1,0 +1,5 @@
+# Dependencias de los experimentos de research/phase4 (versiones con las que se midió).
+# El paquete `barn` en sí no tiene dependencias.
+numpy==1.22.3
+scipy==1.8.0
+cryptography==43.0.1

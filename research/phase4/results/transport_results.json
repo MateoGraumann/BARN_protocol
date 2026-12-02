@@ -1,0 +1,720 @@
+{
+  "experiment": "Phase4B_Transport_Benchmark",
+  "emulated_network_scenarios": {
+    "64B": {
+      "loss_0pct": {
+        "A1_BARN_resilient": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 12.1875,
+          "avg_cpu_ms_total": 0.6335549842333421
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 2.0625,
+          "avg_cpu_ms_total": 0.1584499899763614
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 4.375,
+          "avg_cpu_ms_total": 0.25157752679660916
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 4.75,
+          "avg_cpu_ms_total": 0.15026498585939407
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 6.09375,
+          "avg_cpu_ms_total": 0.18260000506415963
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 2.8125,
+          "avg_cpu_ms_total": 0.05786249530501664
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.02472750493325293
+        }
+      },
+      "loss_1pct": {
+        "A1_BARN_resilient": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 12.1875,
+          "avg_cpu_ms_total": 0.9905275102937594
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.925,
+          "avg_bytes_per_useful_byte": 2.0625,
+          "avg_cpu_ms_total": 0.13947249972261488
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.925,
+          "avg_bytes_per_useful_byte": 4.375,
+          "avg_cpu_ms_total": 0.2300424937857315
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 0.925,
+          "avg_bytes_per_useful_byte": 4.75,
+          "avg_cpu_ms_total": 0.14235499256756157
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 6.09375,
+          "avg_cpu_ms_total": 0.1747700065607205
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 2.8125,
+          "avg_cpu_ms_total": 0.05628749786410481
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.023379985941573977
+        }
+      },
+      "loss_5pct": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.85,
+          "avg_bytes_per_useful_byte": 12.1875,
+          "avg_cpu_ms_total": 2.442825003527105
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.5,
+          "avg_bytes_per_useful_byte": 2.0625,
+          "avg_cpu_ms_total": 0.16002498450689018
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.5,
+          "avg_bytes_per_useful_byte": 4.375,
+          "avg_cpu_ms_total": 0.24816749501042068
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 0.5,
+          "avg_bytes_per_useful_byte": 4.75,
+          "avg_cpu_ms_total": 0.16635001520626247
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 0.875,
+          "avg_bytes_per_useful_byte": 6.09375,
+          "avg_cpu_ms_total": 0.20882998942397535
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 2.8125,
+          "avg_cpu_ms_total": 0.06590250413864851
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.4875,
+          "avg_cpu_ms_total": 0.02874499186873436
+        }
+      },
+      "loss_10pct": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.5,
+          "avg_bytes_per_useful_byte": 12.1875,
+          "avg_cpu_ms_total": 2.7138825127622113
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.35,
+          "avg_bytes_per_useful_byte": 2.0625,
+          "avg_cpu_ms_total": 0.14722748892381787
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.35,
+          "avg_bytes_per_useful_byte": 4.375,
+          "avg_cpu_ms_total": 0.23160248820204288
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 0.35,
+          "avg_bytes_per_useful_byte": 4.75,
+          "avg_cpu_ms_total": 0.15912251838017255
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 0.85,
+          "avg_bytes_per_useful_byte": 6.09375,
+          "avg_cpu_ms_total": 0.1973874750547111
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 0.975,
+          "avg_bytes_per_useful_byte": 2.8125,
+          "avg_cpu_ms_total": 0.06628498958889395
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.5625,
+          "avg_cpu_ms_total": 0.027577474247664213
+        }
+      },
+      "burst_2": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 12.1875,
+          "avg_cpu_ms_total": 0.4976575030013919
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 2.0625,
+          "avg_cpu_ms_total": 0.1372824946884066
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.375,
+          "avg_cpu_ms_total": 0.20972250495105982
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.75,
+          "avg_cpu_ms_total": 0.15130999963730574
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 6.09375,
+          "avg_cpu_ms_total": 0.18744250992313027
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 2.8125,
+          "avg_cpu_ms_total": 0.0644400017336011
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.02790499711409211
+        }
+      },
+      "burst_3": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 12.1875,
+          "avg_cpu_ms_total": 0.47276000841520727
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 2.0625,
+          "avg_cpu_ms_total": 0.1324425160419196
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.375,
+          "avg_cpu_ms_total": 0.1988825126318261
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.75,
+          "avg_cpu_ms_total": 0.14404247340280563
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 6.09375,
+          "avg_cpu_ms_total": 0.1822350051952526
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 2.8125,
+          "avg_cpu_ms_total": 0.0622874969849363
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.02617000718601048
+        }
+      },
+      "reorder_adj": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 12.1875,
+          "avg_cpu_ms_total": 0.8820700255455449
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 2.0625,
+          "avg_cpu_ms_total": 0.10597750952001661
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.375,
+          "avg_cpu_ms_total": 0.17148999904748052
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 4.75,
+          "avg_cpu_ms_total": 0.13565999397542328
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 6.09375,
+          "avg_cpu_ms_total": 0.16847748192958534
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 2.8125,
+          "avg_cpu_ms_total": 0.056814998970367014
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.022737504332326353
+        }
+      },
+      "duplicate_1": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 12.1875,
+          "avg_cpu_ms_total": 0.4865850060014054
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 2.0625,
+          "avg_cpu_ms_total": 0.1322699972661212
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.375,
+          "avg_cpu_ms_total": 0.2165775076719001
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 4.75,
+          "avg_cpu_ms_total": 0.15575499855913222
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 6.09375,
+          "avg_cpu_ms_total": 0.1874525099992752
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 2.8125,
+          "avg_cpu_ms_total": 0.0662000005831942
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.024259986821562052
+        }
+      },
+      "jitter_variable": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 12.1875,
+          "avg_cpu_ms_total": 0.8882975205779076
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.225,
+          "avg_bytes_per_useful_byte": 2.0625,
+          "avg_cpu_ms_total": 0.11906499566975981
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.225,
+          "avg_bytes_per_useful_byte": 4.375,
+          "avg_cpu_ms_total": 0.19570501463022083
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 4.75,
+          "avg_cpu_ms_total": 0.15368999156635255
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 6.09375,
+          "avg_cpu_ms_total": 0.18718001374509186
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 2.8125,
+          "avg_cpu_ms_total": 0.05965999735053629
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.02443249977659434
+        }
+      }
+    },
+    "512B": {
+      "loss_0pct": {
+        "A1_BARN_resilient": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 12.0234375,
+          "avg_cpu_ms_total": 5.153352508204989
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.9317175048636273
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 4.046875,
+          "avg_cpu_ms_total": 1.6644224873743951
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 4.46875,
+          "avg_cpu_ms_total": 0.9804674977203831
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 5.63671875,
+          "avg_cpu_ms_total": 1.2540800089482218
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.2632300020195544
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.12002249131910503
+        }
+      },
+      "loss_1pct": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.95,
+          "avg_bytes_per_useful_byte": 12.0234375,
+          "avg_cpu_ms_total": 7.320442475611344
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.35,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.6828599987784401
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.35,
+          "avg_bytes_per_useful_byte": 4.046875,
+          "avg_cpu_ms_total": 1.2472450005589053
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 0.35,
+          "avg_bytes_per_useful_byte": 4.46875,
+          "avg_cpu_ms_total": 0.8927000046242028
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 0.95,
+          "avg_bytes_per_useful_byte": 5.63671875,
+          "avg_cpu_ms_total": 1.1722949973773211
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.2555875020334497
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.3890625,
+          "avg_cpu_ms_total": 0.11527000460773706
+        }
+      },
+      "loss_5pct": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.175,
+          "avg_bytes_per_useful_byte": 12.0234375,
+          "avg_cpu_ms_total": 11.946625006385148
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.5098125140648335
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.046875,
+          "avg_cpu_ms_total": 0.9757550054928288
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.46875,
+          "avg_cpu_ms_total": 0.9528149967081845
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 0.9,
+          "avg_bytes_per_useful_byte": 5.63671875,
+          "avg_cpu_ms_total": 1.2710699840681627
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 0.95,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.2765849931165576
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.45859375,
+          "avg_cpu_ms_total": 0.1217900135088712
+        }
+      },
+      "loss_10pct": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.025,
+          "avg_bytes_per_useful_byte": 12.0234375,
+          "avg_cpu_ms_total": 8.452620002208278
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.46643001260235906
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.046875,
+          "avg_cpu_ms_total": 0.8722649974515662
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.46875,
+          "avg_cpu_ms_total": 0.913989995024167
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 0.575,
+          "avg_bytes_per_useful_byte": 5.63671875,
+          "avg_cpu_ms_total": 1.2309924903092906
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 0.725,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.27068749186582863
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.565625,
+          "avg_cpu_ms_total": 0.12406500754877925
+        }
+      },
+      "burst_2": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 12.0234375,
+          "avg_cpu_ms_total": 3.4186325210612267
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.6557374901603907
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.046875,
+          "avg_cpu_ms_total": 1.2091699696611613
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.46875,
+          "avg_cpu_ms_total": 0.9908324922434986
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 5.63671875,
+          "avg_cpu_ms_total": 1.294674989185296
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 0.075,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.2561400120612234
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.734375,
+          "avg_cpu_ms_total": 0.12425001477822661
+        }
+      },
+      "burst_3": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 12.0234375,
+          "avg_cpu_ms_total": 3.645394995692186
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.6712599919410422
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.046875,
+          "avg_cpu_ms_total": 1.2630825047381222
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.46875,
+          "avg_cpu_ms_total": 0.919265000266023
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 5.63671875,
+          "avg_cpu_ms_total": 1.1952399916481227
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.23962998238857836
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.90625,
+          "avg_cpu_ms_total": 0.11814749159384519
+        }
+      },
+      "reorder_adj": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 12.0234375,
+          "avg_cpu_ms_total": 3.757830001995899
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.6283474940573797
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.046875,
+          "avg_cpu_ms_total": 1.1683125019771978
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 4.46875,
+          "avg_cpu_ms_total": 0.9001324971904978
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 5.63671875,
+          "avg_cpu_ms_total": 1.1704324948368594
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.2399899996817112
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.11036500800400972
+        }
+      },
+      "duplicate_1": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 12.0234375,
+          "avg_cpu_ms_total": 3.3442249929066747
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.62979998474475
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.046875,
+          "avg_cpu_ms_total": 1.1849000002257526
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 4.46875,
+          "avg_cpu_ms_total": 0.9451550286030397
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 5.63671875,
+          "avg_cpu_ms_total": 1.2156374927144498
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.25150998844765127
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.11878750810865313
+        }
+      },
+      "jitter_variable": {
+        "A1_BARN_resilient": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 12.0234375,
+          "avg_cpu_ms_total": 2.4003350059501827
+        },
+        "A2_BARN_throughput": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.4175125010078773
+        },
+        "B1_BARN_Henon_AEAD_7B": {
+          "success_rate": 0.0,
+          "avg_bytes_per_useful_byte": 4.046875,
+          "avg_cpu_ms_total": 0.8086674846708775
+        },
+        "B2_BARN_Frame_AEAD_7B_noHenon": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 4.46875,
+          "avg_cpu_ms_total": 0.8890074910596013
+        },
+        "C2_Conv_ChaCha_PiggyXOR_7B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 5.63671875,
+          "avg_cpu_ms_total": 1.1895199830178171
+        },
+        "C3_Conv_ChaCha_Block4XOR_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.7578125,
+          "avg_cpu_ms_total": 0.24892001238185912
+        },
+        "C1_Conv_ChaCha_ARQ_64B": {
+          "success_rate": 1.0,
+          "avg_bytes_per_useful_byte": 1.375,
+          "avg_cpu_ms_total": 0.11356751201674342
+        }
+      }
+    }
+  },
+  "real_loopback_udp": {
+    "BARN_resilient": {
+      "rounds": 15,
+      "ok_runs": 15,
+      "payload_bytes": 1024,
+      "total_wire_bytes_incl_hs": 12388,
+      "latency_mean_ms": 66.36297332588583,
+      "latency_p95_ms": 76.07704997062683,
+      "latency_p99_ms": 76.76836995407939,
+      "goodput_kbps_mean": 124.01771263115697
+    },
+    "BARN_throughput": {
+      "rounds": 15,
+      "ok_runs": 15,
+      "payload_bytes": 1024,
+      "total_wire_bytes_incl_hs": 1864,
+      "latency_mean_ms": 21.144226666850347,
+      "latency_p95_ms": 22.82897001132369,
+      "latency_p99_ms": 23.32003403455019,
+      "goodput_kbps_mean": 388.36061432539276
+    },
+    "Conv_ChaCha_Block4XOR_64B_OpenSSL": {
+      "rounds": 15,
+      "ok_runs": 15,
+      "payload_bytes": 1024,
+      "total_wire_bytes_incl_hs": 1899,
+      "latency_mean_ms": 3.5459133175512156,
+      "latency_p95_ms": 7.18656997196375,
+      "latency_p99_ms": 14.051554026082151,
+      "goodput_kbps_mean": 2948.4590241042956
+    }
+  },
+  "microbenchmarks": {
+    "barn_pure_python_handshake_pair_ms": 9.513280005194247,
+    "openssl_x25519_hkdf_pair_ms": 0.3020099992863834,
+    "pure_python_step_henon_us": 1.9483960000798106,
+    "pure_python_heal_O256_us": 514.3042000709102,
+    "openssl_chacha20poly1305_7B_us": 4.650972001254559,
+    "openssl_chacha20poly1305_64B_us": 4.408330000005662,
+    "peak_mem_1024B_barn_resilient_encode_bytes": 56699,
+    "peak_mem_1024B_barn_throughput_encode_bytes": 9629,
+    "peak_mem_1024B_conv_chacha_block4_bytes": 6408,
+    "note": "BARN math runs in pure Python (no C compiler on host); ChaCha20-Poly1305 & OpenSSL X25519 run in C. Hardware MCU (MicroPython RP2040) not attached locally."
+  },
+  "elapsed_seconds": 22.464339999947697
+}

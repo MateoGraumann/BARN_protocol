@@ -1,0 +1,82 @@
+{
+  "board": {
+    "machine": "Raspberry Pi Pico W with RP2040",
+    "mem_free_start": 181632,
+    "freq_hz": 125000000,
+    "release": "1.28.0",
+    "mem_free_end": 175344,
+    "micropython": [
+      1,
+      28,
+      0,
+      ""
+    ]
+  },
+  "benchmarks": {
+    "aes_cbc_cryptolib_4096": {
+      "min_us": 5255,
+      "bytes_out": 4096,
+      "runs": 3,
+      "max_us": 5855,
+      "median_us": 5342
+    },
+    "henon_throughput_2000_steps": {
+      "min_us": 990972,
+      "bytes_out": 14000,
+      "runs": 3,
+      "max_us": 996559,
+      "median_us": 991211
+    },
+    "poly1305_python_512": {
+      "min_us": 11016,
+      "bytes_out": 512,
+      "runs": 3,
+      "max_us": 11537,
+      "median_us": 11029
+    },
+    "aead_chacha20poly1305_python_64": {
+      "min_us": 93267,
+      "bytes_out": 64,
+      "runs": 3,
+      "max_us": 94707,
+      "median_us": 93778
+    },
+    "henon_resilient_2000_steps": {
+      "min_us": 649344,
+      "bytes_out": 2000,
+      "runs": 3,
+      "max_us": 650010,
+      "median_us": 649589
+    },
+    "chacha20_python_512": {
+      "min_us": 379476,
+      "bytes_out": 512,
+      "runs": 3,
+      "max_us": 380390,
+      "median_us": 379848
+    },
+    "aead_chacha20poly1305_python_512": {
+      "min_us": 435904,
+      "bytes_out": 512,
+      "runs": 3,
+      "max_us": 437821,
+      "median_us": 436335
+    },
+    "x25519_python": {
+      "max_us": 625426,
+      "runs": 3,
+      "median_us": 624773,
+      "min_us": 624552
+    }
+  },
+  "dtls": {
+    "sslcontext_dtls_created": true,
+    "PROTOCOL_DTLS_CLIENT_attr": true,
+    "sslcontext_mem_delta_bytes": 1984
+  },
+  "self_tests": {
+    "poly1305_rfc8439_2_5_2": true,
+    "x25519_rfc7748_6_1": true,
+    "chacha20_block_rfc8439_2_3_2": true
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "experiment": "E4_False_Positive_Heal",
+  "vectorized_equivalence": {
+    "trials": 5000,
+    "exact_matches": 5000,
+    "all_match": true
+  },
+  "random_sampling": {
+    "n_outer_trials": 1000000,
+    "total_candidate_evaluations": 256000000,
+    "elapsed_seconds": 16.395363999996334,
+    "candidates_per_sec": 15614169.956827872,
+    "outer_heal_accept_count": 0,
+    "outer_heal_collision_count": 0,
+    "outer_cp95_upper_bound_if_zero": 2.9957277863923437e-06,
+    "candidate_cp95_upper_bound_if_zero": 1.1702079083519834e-08,
+    "levels": {
+      "56bit_resilient_target": {
+        "filter_bits": 56,
+        "expected_p": 1.3877787807814457e-17,
+        "expected_hits": 3.552713678800501e-09,
+        "observed_hits": 0,
+        "observed_rate": 0.0,
+        "ci95_or_upper": [
+          0.0,
+          1.1702079083519834e-08
+        ],
+        "consistent_with_uniform": true
+      },
+      "40bit_threshold": {
+        "filter_bits": 40,
+        "expected_p": 9.094947017729282e-13,
+        "expected_hits": 0.00023283064365386963,
+        "observed_hits": 0,
+        "observed_rate": 0.0,
+        "ci95_or_upper": [
+          0.0,
+          1.1702079083519834e-08
+        ],
+        "consistent_with_uniform": true
+      },
+      "32bit_threshold": {
+        "filter_bits": 32,
+        "expected_p": 2.3283064365386963e-10,
+        "expected_hits": 0.059604644775390625,
+        "observed_hits": 0,
+        "observed_rate": 0.0,
+        "ci95_or_upper": [
+          0.0,
+          1.1702079083519834e-08
+        ],
+        "consistent_with_uniform": true
+      },
+      "24bit_threshold": {
+        "filter_bits": 24,
+        "expected_p": 5.960464477539063e-08,
+        "expected_hits": 15.2587890625,
+        "observed_hits": 16,
+        "observed_rate": 6.25e-08,
+        "ci95_or_upper": [
+          3.84727226785289e-08,
+          1.0153297373892425e-07
+        ],
+        "consistent_with_uniform": true
+      },
+      "16bit_threshold": {
+        "filter_bits": 16,
+        "expected_p": 1.52587890625e-05,
+        "expected_hits": 3906.25,
+        "observed_hits": 3819,
+        "observed_rate": 1.491796875e-05,
+        "ci95_or_upper": [
+          1.445228273622657e-05,
+          1.5398660014357523e-05
+        ],
+        "consistent_with_uniform": true
+      },
+      "8bit_throughput_margin": {
+        "filter_bits": 8,
+        "expected_p": 0.00390625,
+        "expected_hits": 1000000.0,
+        "observed_hits": 999795,
+        "observed_rate": 0.00390544921875,
+        "ci95_or_upper": [
+          0.0038978162982672617,
+          0.003913097027723046
+        ],
+        "consistent_with_uniform": true
+      }
+    },
+    "statistical_power_note": "With 256,000,000 candidate checks, events at p=2^-56 (~1.39e-17) have expected count 3.553e-09 and CANNOT be directly observed. Observing 0 hits sets a 95% upper bound p <= 1.170e-08 (~2^-26.35), while 8/16/24-bit marginal checks directly verify uniformity of the residual distribution."
+  },
+  "structural_edge_cases": {
+    "trials_per_case": 50000,
+    "bitflip_on_s2_accepts": 5399,
+    "two_drop_s3_spoofed_accepts": 0,
+    "legit_1drop_exact_heal": 50000,
+    "legit_1drop_collision_rejected": 0
+  }
+}

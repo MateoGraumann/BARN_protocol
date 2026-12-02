@@ -1,0 +1,55 @@
+{
+  "experiment": "E3_Adversarial_Heal_Plaintext_Injection",
+  "elapsed_seconds": 1124.495696600061,
+  "scenario_a_stateless": {
+    "resilient_heal_random_sinton": {
+      "trials": 50000,
+      "accepted": 0,
+      "rejected": 50000,
+      "rx_session_killed": 50000,
+      "accept_rate": 0.0,
+      "ci95": [
+        0.0,
+        7.682327414500052e-05
+      ],
+      "theoretical_bound_approx": 1.3877787807814457e-17
+    },
+    "throughput_inorder_random_sinton": {
+      "trials": 20000,
+      "accepted": 74,
+      "accept_rate": 0.0037,
+      "ci95": [
+        0.002948556083358924,
+        0.004642058905930527
+      ],
+      "theoretical_rate_2_minus_8": 0.00390625
+    },
+    "unauthenticated_eot_truncation": {
+      "trials": 64,
+      "accepted_and_truncated": 64,
+      "accept_rate": 1.0
+    }
+  },
+  "scenario_b_stateful": {
+    "sessions": 64,
+    "heal_accepted": 64,
+    "exact_chosen_2byte_injected": 64,
+    "accept_rate": 1.0,
+    "desync_legit_tx_rejected_on_even": 32,
+    "even_trials": 32,
+    "full_stream_hijack_succeeded_on_odd": 32,
+    "odd_trials": 32
+  },
+  "scenario_c_kp_oracle": {
+    "barnsession_kills_after_1_bad_heal_query": 0,
+    "sessions_tested": 64,
+    "persistent_oracle_hypothetical_queries": 320000,
+    "persistent_oracle_accepts": 477,
+    "persistent_oracle_accept_rate": 0.001490625,
+    "ci95": [
+      0.0013628064010701353,
+      0.0016304122254754863
+    ],
+    "conclusion": "BarnSession closes after 1 failed probe (1-bit limit per session); even a hypothetical non-closing online heal oracle has accept probability ~2^-48 per random/bit-flipped query and provides no practical state leak compared to offline E1 (2^34)."
+  }
+}

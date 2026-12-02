@@ -1,0 +1,270 @@
+{
+  "experiment": "E5_Periodicity_And_Structure",
+  "mod2_and_fixed_points_64bit": {
+    "mod2_transitions_p_even": {
+      "(0,0)": "(1,0)",
+      "(0,1)": "(0,0)",
+      "(1,0)": "(0,1)",
+      "(1,1)": "(1,1)"
+    },
+    "fixed_points_64bit_p0_count": 0,
+    "fixed_points_64bit_p0": [],
+    "note": "Odd B guarantees the 2D state transition map (for fixed p) is an exact bijection on (Z/2^64 Z)^2; no transient tails exist, every state lies on a pure cycle. Mod 2 splits into a 1-cycle (1,1) and a 3-cycle."
+  },
+  "small_rings_exhaustive": {
+    "k4_p0": {
+      "k": 4,
+      "ring_size_per_coord": 16,
+      "total_states": 256,
+      "p_const": 0,
+      "is_permutation_bijection": true,
+      "num_cycles": 28,
+      "max_cycle_len": 12,
+      "min_cycle_len": 2,
+      "top_10_cycle_lens": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "fixed_points_count": 0,
+      "fixed_points_sample": []
+    },
+    "k4_p1": {
+      "k": 4,
+      "ring_size_per_coord": 16,
+      "total_states": 256,
+      "p_const": 1,
+      "is_permutation_bijection": true,
+      "num_cycles": 22,
+      "max_cycle_len": 16,
+      "min_cycle_len": 6,
+      "top_10_cycle_lens": [
+        16,
+        16,
+        16,
+        16,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "fixed_points_count": 0,
+      "fixed_points_sample": []
+    },
+    "k6_p0": {
+      "k": 6,
+      "ring_size_per_coord": 64,
+      "total_states": 4096,
+      "p_const": 0,
+      "is_permutation_bijection": true,
+      "num_cycles": 136,
+      "max_cycle_len": 48,
+      "min_cycle_len": 8,
+      "top_10_cycle_lens": [
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48,
+        48
+      ],
+      "fixed_points_count": 0,
+      "fixed_points_sample": []
+    },
+    "k6_p1": {
+      "k": 6,
+      "ring_size_per_coord": 64,
+      "total_states": 4096,
+      "p_const": 1,
+      "is_permutation_bijection": true,
+      "num_cycles": 162,
+      "max_cycle_len": 64,
+      "min_cycle_len": 6,
+      "top_10_cycle_lens": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ],
+      "fixed_points_count": 0,
+      "fixed_points_sample": []
+    },
+    "k8_p0": {
+      "k": 8,
+      "ring_size_per_coord": 256,
+      "total_states": 65536,
+      "p_const": 0,
+      "is_permutation_bijection": true,
+      "num_cycles": 568,
+      "max_cycle_len": 192,
+      "min_cycle_len": 12,
+      "top_10_cycle_lens": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+      ],
+      "fixed_points_count": 0,
+      "fixed_points_sample": []
+    },
+    "k8_p1": {
+      "k": 8,
+      "ring_size_per_coord": 256,
+      "total_states": 65536,
+      "p_const": 1,
+      "is_permutation_bijection": true,
+      "num_cycles": 834,
+      "max_cycle_len": 256,
+      "min_cycle_len": 6,
+      "top_10_cycle_lens": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+      ],
+      "fixed_points_count": 0,
+      "fixed_points_sample": []
+    },
+    "k10_p0": {
+      "k": 10,
+      "ring_size_per_coord": 1024,
+      "total_states": 1048576,
+      "p_const": 0,
+      "is_permutation_bijection": true,
+      "num_cycles": 2296,
+      "max_cycle_len": 768,
+      "min_cycle_len": 12,
+      "top_10_cycle_lens": [
+        768,
+        768,
+        768,
+        768,
+        768,
+        768,
+        768,
+        768,
+        768,
+        768
+      ],
+      "fixed_points_count": 0,
+      "fixed_points_sample": []
+    },
+    "k10_p1": {
+      "k": 10,
+      "ring_size_per_coord": 1024,
+      "total_states": 1048576,
+      "p_const": 1,
+      "is_permutation_bijection": true,
+      "num_cycles": 3522,
+      "max_cycle_len": 1024,
+      "min_cycle_len": 6,
+      "top_10_cycle_lens": [
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "fixed_points_count": 0,
+      "fixed_points_sample": []
+    }
+  },
+  "medium_rings_sampled": {
+    "k_12": {
+      "ring_per_coord": 4096,
+      "total_states": 16777216,
+      "samples": 24,
+      "cycles_closed_within_cap": 24,
+      "exceeded_cap": 0,
+      "cap": 2000000,
+      "min_cycle": 384,
+      "median_cycle": 3072,
+      "max_cycle": 3072
+    },
+    "k_16": {
+      "ring_per_coord": 65536,
+      "total_states": 4294967296,
+      "samples": 24,
+      "cycles_closed_within_cap": 24,
+      "exceeded_cap": 0,
+      "cap": 2000000,
+      "min_cycle": 8192,
+      "median_cycle": 32768,
+      "max_cycle": 49152
+    }
+  },
+  "avalanche_and_orbit_64bit": {
+    "n_seeds": 500,
+    "avalanche_mean_hamming_S_x0_1bit_flip": [
+      22.098,
+      22.404,
+      22.246,
+      22.232,
+      22.068,
+      22.398,
+      22.094,
+      22.492,
+      21.892,
+      22.622,
+      22.008,
+      22.552
+    ],
+    "avalanche_mean_hamming_S_y0_1bit_flip": [
+      1.934,
+      21.926,
+      22.294,
+      22.054,
+      22.34,
+      21.84,
+      22.156,
+      21.934,
+      22.454,
+      22.294,
+      22.052,
+      21.902
+    ],
+    "orbit_p0_steps": 200000,
+    "orbit_p0_min_bit_ones_frac": 0.49683,
+    "orbit_p0_max_bit_ones_frac": 0.5023,
+    "orbit_p0_bit0_ones_frac": 0.498855,
+    "orbit_p0_state_collisions_first_50k": 0,
+    "note_on_bit0_p0": "Notice for p=0, (x0,y0) mod 2 determines a period-3 cycle in x_n[0], y_n[0], while S_n[0] mixes bit 47 of (K*y_n) via ROTL17."
+  },
+  "elapsed_seconds": 5.635283200070262
+}
