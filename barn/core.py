@@ -2,7 +2,6 @@
 """Modular Hénon map, projection, X25519, HMAC-SHA256, seed KDF (Sans-I/O)."""
 
 import hashlib
-from pathlib import Path
 
 try:
     from os import urandom as _urandom
@@ -116,30 +115,38 @@ def _py_heal_single_packet_loss(x_prev, y_prev, sinton_next):
 # ---------------------------------------------------------------------------
 
 def _native_library_candidates():
-    base = Path(__file__).resolve().parent / "_native"
-    return [
-        base / "barn_core.dll",
-        base / "barn_core.dylib",
-        base / "barn_core.so",
-    ]
+    """Return candidate shared-library paths (CPython). Empty on MicroPython."""
+    try:
+        import os
+        here = os.path.dirname(__file__)
+        native = os.path.join(here, "_native")
+        return [
+            os.path.join(native, "barn_core.dll"),
+            os.path.join(native, "barn_core.dylib"),
+            os.path.join(native, "barn_core.so"),
+        ]
+    except (ImportError, AttributeError, NameError, TypeError):
+        return []
 
 
 def _try_load_native():
     try:
         import ctypes
+        import os
     except ImportError:
         return None
 
     lib = None
-    last_err = None
     for path in _native_library_candidates():
-        if not path.is_file():
+        try:
+            if not os.path.isfile(path):
+                continue
+        except AttributeError:
             continue
         try:
-            lib = ctypes.CDLL(str(path))
+            lib = ctypes.CDLL(path)
             break
-        except OSError as exc:
-            last_err = exc
+        except OSError:
             lib = None
     if lib is None:
         return None

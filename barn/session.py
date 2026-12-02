@@ -93,6 +93,9 @@ class BarnSession:
         self.ready = False
         self.active = False
         self._payload_len = 0  # set by encode_bytes / read from EOT
+        # RX handshake cache: retransmits must not mint a new ephemeral key
+        self._peer_pub_a = None
+        self._hs_reply = None
 
     # --- handshake (TX) ---
 
@@ -175,14 +178,27 @@ class BarnSession:
                 out["details"] = "handshake AUTH_TAG invalid"
                 return out
 
+            # Same TX pubkey again (UDP retry): resend cached reply, keep seeds.
+            if (
+                self.active
+                and self._peer_pub_a == pub_a
+                and self._hs_reply is not None
+            ):
+                out["event"] = "handshake_retry"
+                out["reply"] = self._hs_reply
+                return out
+
             priv_b, pub_b = x25519_generate_keypair()
-            out["reply"] = pack_handshake(pub_b, self.psk)
+            reply = pack_handshake(pub_b, self.psk)
             shared = x25519_scalarmult(priv_b, pub_a)
             x0, y0 = derive_session_seeds(shared, pub_a, pub_b)
             self._rx = ChaosReceiver(x0, y0)
             self.expected_seq = 0
             self.active = True
             self._payload_len = 0
+            self._peer_pub_a = pub_a
+            self._hs_reply = reply
+            out["reply"] = reply
             out["event"] = "ready"
             return out
 
