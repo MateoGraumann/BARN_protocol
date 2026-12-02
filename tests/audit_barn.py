@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Offline cryptographic audit for BARN (handshake, resilient heal, throughput 56-bit)."""
+"""Offline functional checks for BARN v1.1 (handshake, heal, throughput).
+
+These are regression checks, NOT a security audit. The cryptanalysis lives in research/phase4/."""
 
 from __future__ import annotations
 
@@ -12,6 +14,9 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
+
+# Public throwaway PSK used only by these checks; it protects nothing.
+TEST_PSK = b"barn-audit-test-psk-not-secret-00"
 
 import time
 
@@ -44,6 +49,7 @@ from barn.core import (
 from barn.wire import (
     build_handshake_packet,
     verify_handshake_packet,
+    unpack_handshake,
     pack_chunk_56,
     unpack_chunk_56,
     pack_data,
@@ -99,7 +105,7 @@ def medir_entropia_bytes(sintones):
 
 
 def _handshake_pair(mode):
-    psk = b"CAMBIAR_ESTA_CLAVE_MAESTRA_32B!!"
+    psk = TEST_PSK
     tx = BarnSession(psk, mode=mode)
     rx = BarnSession(psk, mode=mode)
     hs = tx.handshake_packet()
@@ -110,7 +116,7 @@ def _handshake_pair(mode):
 
 
 def test_handshake_x25519_hmac():
-    psk = b"CAMBIAR_ESTA_CLAVE_MAESTRA_32B!!"
+    psk = TEST_PSK
     priv_a, pub_a = x25519_generate_keypair()
     priv_b, pub_b = x25519_generate_keypair()
     pkt_a = build_handshake_packet(pub_a, psk)
@@ -132,6 +138,25 @@ def test_handshake_x25519_hmac():
     seq_bytes = struct.pack("!I", HANDSHAKE_SEQ)
     assert pkt_a[-8:] == hmac_sha256(psk, seq_bytes + pub_a)[:8]
     return seeds_a
+
+
+def test_handshake_retransmit_keeps_seeds():
+    """UDP HS retry must not mint a new RX ephemeral key (seed desync)."""
+    psk = TEST_PSK
+    tx = BarnSession(psk, mode=MODE_RESILIENT)
+    rx = BarnSession(psk, mode=MODE_RESILIENT)
+    hs = tx.handshake_packet()
+    r1 = rx.receive_datagram(hs)
+    assert r1["event"] == "ready"
+    assert tx.handle_handshake_reply(r1["reply"])
+    x_before = rx._rx.x
+    y_before = rx._rx.y
+    r2 = rx.receive_datagram(hs)  # same pub_a retransmit
+    assert r2["event"] == "handshake_retry"
+    assert r2["reply"] == r1["reply"]
+    assert rx._rx.x == x_before and rx._rx.y == y_before
+    # TX can still decode the cached reply
+    assert unpack_handshake(r2["reply"], psk) is not None
 
 
 def test_resilient_heal():
@@ -302,6 +327,10 @@ if __name__ == "__main__":
     print("\n=== 0b. CHUNK56 HELPERS ===")
     test_chunk56_helpers()
     print("OK — pack/unpack_chunk_56")
+
+    print("\n=== 0b2. HANDSHAKE RETRANSMIT STABILITY ===")
+    test_handshake_retransmit_keeps_seeds()
+    print("OK — retry no cambia semillas RX")
 
     print("\n=== 0c. NATIVE ↔ PYTHON BIT-EXACT + HEAL BENCH ===")
     test_native_bit_exact_and_heal_benchmark()

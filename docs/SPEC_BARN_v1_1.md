@@ -1,8 +1,25 @@
 # BARN Protocol Specification — v1.1
 
+> **RETRACTED — DO NOT USE FOR SECURITY.** This document describes exactly what v1.1
+> implemented. Its security claims (§5, §8 and §10) were refuted experimentally in
+> [`research/phase4/`](../research/phase4/PHASE4_EXECUTIVE_REPORT.md):
+>
+> - *"Passive 3-packet algebraic solver fails"* — false with known plaintext: the full 128-bit
+>   state is recovered in about 2^34 operations (E1; ~200 s on a laptop with NumPy).
+> - *Integrity / "single-bit tampering desynchronizes"* — low-bit flips are accepted silently,
+>   a forged EOT truncates 100% of sessions, and random packets are accepted at ~2^-8 in
+>   throughput mode (E3).
+> - *Heal false-positive probability 2^-56* — the union over 256 candidates is about 2^-48 (E4),
+>   and an attacker with the recovered state can inject chosen plaintext via heal (E3).
+> - *Entropy near 8 bits/byte* — the single-trace statistical tests do not detect the break (E2).
+> - *"~12 ms on RP2040"* — never verified.
+>
+> Kept as a research artifact. See the transport comparison in
+> [`PHASE4_TRANSPORT_BENCHMARK.md`](../research/phase4/PHASE4_TRANSPORT_BENCHMARK.md).
+
 **Blind Algebraic Resonance Network**
 
-Status: Experimental research / proof-of-concept  
+Status: **Retracted** — research artifact only  
 Transport: UDP, Zero-ACK  
 State ring: $`\mathbb{Z}_{2^{64}}`$  
 Handshake: Curve25519 (X25519) + PSK / HMAC-SHA256

@@ -43,7 +43,7 @@ def connect_wifi(ssid, password):
     if not _HAS_NETWORK:
         return None
     if not ssid:
-        raise RuntimeError("Wi-Fi required: set SSID/PASSWORD in secrets.py")
+        raise RuntimeError("Wi-Fi required: pass ssid/password (see examples/local_config.example.py)")
 
     wlan = network.WLAN(network.STA_IF)
     wlan.active(False)
@@ -145,7 +145,7 @@ class BarnServer:
     """UDP receiver: handshake + receive_datagram loop."""
 
     def __init__(self, psk, bind_ip="0.0.0.0", port=UDP_PORT,
-                 mode=MODE_RESILIENT, ssid="", password=""):
+                 mode=MODE_RESILIENT, ssid=None, password=None):
         self.psk = psk
         self.bind_ip = bind_ip
         self.port = port
@@ -183,7 +183,10 @@ class BarnServer:
                     recovered = bytearray()
                     healed_count = 0
                     payload_len = None
-                    print("[RX] Handshake OK con %s; sesión lista." % (addr,))
+                    print("[RX] Handshake OK con %s; sesion lista." % (addr,))
+                elif ev == "handshake_retry":
+                    # UDP retransmit of the same HS — reply resent, seeds unchanged
+                    pass
                 elif ev == "data":
                     recovered.extend(result["payload"] or b"")
                 elif ev == "healed":
@@ -193,7 +196,7 @@ class BarnServer:
                     print("[HEAL] seq=%s recuperado en %d ms" % (result.get("seq"), dt))
                 elif ev == "eot":
                     payload_len = result.get("payload_len")
-                    print("[RX] Fin de transmisión (payload_len=%s)." % (payload_len,))
+                    print("[RX] Fin de transmision (payload_len=%s)." % (payload_len,))
                     break
                 elif ev in ("integrity_error", "packet_loss_unrecoverable", "error"):
                     print("[ERROR] %s: %s" % (ev, result.get("details", "")))
@@ -230,7 +233,7 @@ def send_message(message, target_ip, port, psk, mode=MODE_RESILIENT,
 
 
 def run_receiver(psk, bind_ip="0.0.0.0", port=UDP_PORT, mode=MODE_RESILIENT,
-                 ssid="", password=""):
+                 ssid=None, password=None):
     """Back-compat helper around BarnServer."""
     return BarnServer(
         psk, bind_ip=bind_ip, port=port, mode=mode, ssid=ssid, password=password,

@@ -1,5 +1,11 @@
-# barn — Blind Algebraic Resonance Network (v1.1+)
-"""Sans-I/O package: core/wire/session have no sockets; transport does UDP."""
+# barn — Blind Algebraic Resonance Network (v1.1) — retracted research artifact
+"""Sans-I/O package: core/wire/session have no sockets; transport does UDP.
+
+WARNING — DO NOT USE FOR SECURITY. The Henon/SINTON mechanism provides no
+confidentiality or integrity: the internal state is recoverable in ~2^34
+operations from known plaintext (research/phase4, experiment E1). This package
+is kept only so the experiments in research/phase4/ remain reproducible.
+"""
 
 from barn.core import (
     MOD,

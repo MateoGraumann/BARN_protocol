@@ -1,39 +1,72 @@
 #!/usr/bin/env python3
-"""BARN sender demo — switch mode with MODE env or edit below."""
+"""Demo de emisor BARN v1.1 (protocolo descontinuado; solo para reproducir la investigacion).
 
-import os
+No hay credenciales en el codigo. La configuracion se lee, en este orden, de:
+  1. Variables de entorno (CPython): BARN_PSK, BARN_TARGET_IP
+  2. Un modulo local `local_config` ignorado por git (ver examples/local_config.example.py).
+     En MicroPython se copia a la raiz de la placa.
+Si no se define TARGET_IP se usa 127.0.0.1 (prueba local).
+"""
+
 import sys
-from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parents[1]
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
+try:
+    import os
+    _here = os.path.dirname(os.path.abspath(__file__))
+    _root = os.path.dirname(_here)
+    if _root and _root not in sys.path:
+        sys.path.insert(0, _root)
+except (ImportError, AttributeError, NameError, OSError, TypeError):
+    pass
 
 from barn import UDP_PORT, MODE_RESILIENT, MODE_THROUGHPUT, BarnClient
 
-try:
-    from secrets import TARGET_IP, PSK
-except ImportError:
-    TARGET_IP = "127.0.0.1"
-    PSK = b"CAMBIAR_ESTA_CLAVE_MAESTRA_32B!!"
 
-# Alternar: "resilient" (1 B/pkt + heal) | "throughput" (7 B/pkt, 58.3% wire)
-MODE = os.environ.get("BARN_MODE", MODE_RESILIENT)
-if MODE not in (MODE_RESILIENT, MODE_THROUGHPUT):
-    MODE = MODE_RESILIENT
+def _setting(name, required=False):
+    value = None
+    try:
+        import os
+        value = os.environ.get("BARN_" + name)
+    except (ImportError, AttributeError):
+        pass
+    if value is None:
+        try:
+            import local_config
+            value = getattr(local_config, name, None)
+        except ImportError:
+            pass
+    if required and not value:
+        raise SystemExit(
+            "Falta %s: defínelo como variable de entorno BARN_%s o en local_config.py" % (name, name)
+        )
+    return value
+
+
+PSK = _setting("PSK", required=True)
+if isinstance(PSK, str):
+    PSK = PSK.encode()
+TARGET_IP = _setting("TARGET_IP") or "127.0.0.1"
+
+# Cambiar a MODE_THROUGHPUT para empaquetado 7x (debe coincidir con el receiver).
+MODE = MODE_RESILIENT
+try:
+    import os
+    _env = os.environ.get("BARN_MODE", MODE)
+    if _env in (MODE_RESILIENT, MODE_THROUGHPUT):
+        MODE = _env
+except (ImportError, AttributeError):
+    pass
 
 
 def main():
     texto = (
-        "Canal BARN blindado contra despeje algebraico. "
-        "Incluso capturando paquetes consecutivos, el estado interno permanece oculto."
+        "Mensaje de demostracion BARN v1.1. "
+        "Este protocolo NO ofrece confidencialidad: ver research/phase4/."
     )
-    print("Usando mode=%r (export BARN_MODE=throughput para 7x)" % (MODE,))
+    print("Usando mode=%r" % (MODE,))
     client = BarnClient(TARGET_IP, PSK, port=UDP_PORT, mode=MODE)
-    # Solo simular pérdidas en resilient (la autocuración O(256) aplica allí)
     drop = (15, 42) if MODE == MODE_RESILIENT else None
     client.send(texto, drop_seqs=drop)
 
 
-if __name__ == "__main__":
-    main()
+main()

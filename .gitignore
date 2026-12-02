@@ -1,5 +1,9 @@
-# Local secrets
+# Local secrets / device config (never commit)
 secrets.py
+local_config.py
+*.pem
+*.der
+.env
 
 # Native shared libraries (built via python -m barn._native.build)
 barn/_native/*.so
